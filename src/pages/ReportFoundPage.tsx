@@ -125,6 +125,7 @@ export function ReportFoundPage() {
     { label: 'Current collection location specified', done: form.current_keeping_location.trim().length >= 3 },
     { label: 'Collection instructions provided', done: form.collection_instructions.trim().length >= 5 },
   ];
+  const readyCount = checklist.filter((c) => c.done).length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,12 +178,12 @@ export function ReportFoundPage() {
         <div className="space-y-2">
           <Link
             to="/found"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to Found Items
           </Link>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          <h1 className="type-display text-[var(--text-primary)]">
             {isEditing ? 'Edit Found Item Report' : 'Report a Found Item'}
           </h1>
           <p className="max-w-2xl text-base text-[var(--text-secondary)]">
@@ -193,7 +194,7 @@ export function ReportFoundPage() {
       </div>
 
       {!isEditing && (
-        <div className="flex items-start gap-3 rounded-2xl border border-teal-300 bg-[var(--brand-teal-soft)] p-4 text-sm text-[var(--status-found-fg)] dark:border-teal-800">
+        <div className="flex items-start gap-3 rounded-2xl border border-[var(--brand-teal)]/25 bg-[var(--brand-teal-soft)] p-4 text-sm text-[var(--status-found-fg)]">
           <BellRing className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-bold">Automatic Campus Notification</p>
@@ -208,7 +209,7 @@ export function ReportFoundPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-300 bg-[var(--status-lost-bg)] p-4 text-sm font-medium text-[var(--status-lost-fg)] dark:border-red-900"
+          className="rounded-2xl border border-[var(--btn-danger-outline-border)] bg-[var(--status-lost-bg)] p-4 text-sm font-medium text-[var(--status-lost-fg)]"
         >
           {error}
         </div>
@@ -308,8 +309,8 @@ export function ReportFoundPage() {
             <div
               className={`rounded-2xl border p-5 ${
                 selectedCategory?.is_sensitive
-                  ? 'border-amber-300 bg-[var(--status-pending-bg)]/55 dark:border-amber-800'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50'
+                  ? 'border-[var(--status-pending-fg)]/35 bg-[var(--status-pending-bg)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70'
               }`}
             >
               <div className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
@@ -450,7 +451,7 @@ export function ReportFoundPage() {
                   return (
                     <label
                       key={opt.value}
-                      className={`flex cursor-pointer flex-col gap-2 rounded-xl border p-4 transition ${
+                      className={`flex min-h-[44px] cursor-pointer flex-col gap-2 rounded-xl border p-4 transition ${
                         checked
                           ? 'border-[var(--brand-teal)] bg-[var(--brand-teal-soft)]/70'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
@@ -468,7 +469,7 @@ export function ReportFoundPage() {
                         />
                       </div>
                       <span className="text-sm font-bold text-[var(--text-primary)]">{opt.title}</span>
-                      <span className="text-xs leading-relaxed text-[var(--text-secondary)]">{opt.desc}</span>
+                      <span className="type-caption leading-relaxed text-[var(--text-secondary)]">{opt.desc}</span>
                     </label>
                   );
                 })}
@@ -504,13 +505,13 @@ export function ReportFoundPage() {
         {/* Live Card Preview & Checklist Sidebar */}
         <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
           <div className="surface-card overflow-hidden rounded-3xl">
-            <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-5 py-3">
-              <p className="text-sm font-bold text-[var(--text-primary)]">Live Campus Card Preview</p>
-              <p className="text-xs text-[var(--text-muted)]">How other campus members see your post</p>
+            <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-5 py-3">
+              <p className="text-sm font-bold text-[var(--text-primary)]">Live Custody Card Preview</p>
+              <p className="type-caption text-[var(--text-muted)]">How other campus members see your post</p>
             </div>
 
             <div className="p-5">
-              <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <div className="surface-grouped overflow-hidden rounded-2xl">
                 <div className="relative aspect-[4/3] w-full bg-[var(--bg-subtle)]">
                   {form.photo_urls[0] ? (
                     <img src={form.photo_urls[0]} alt="Preview" className="h-full w-full object-cover" />
@@ -520,26 +521,26 @@ export function ReportFoundPage() {
                       <span className="text-sm">Photo preview appears here</span>
                     </div>
                   )}
-                  <div className="absolute left-3 top-3">
+                  <div className="absolute left-3 top-3 inline-flex rounded-full bg-[var(--bg-surface)] shadow-xs">
                     <StatusBadge status="available" mode="found" />
                   </div>
                 </div>
 
                 <div className="p-4 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+                    <span className="type-caption inline-flex items-center gap-1 rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 font-semibold text-[var(--text-secondary)]">
                       <CategoryIcon icon={selectedCategory?.icon} className="h-3.5 w-3.5" />
                       {selectedCategory?.name || 'Category'}
                     </span>
                     {form.private_verification_details.trim() && (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-pending-fg)]">
+                      <span className="type-caption inline-flex items-center gap-1 font-semibold text-[var(--status-pending-fg)]">
                         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                         Protected
                       </span>
                     )}
                   </div>
 
-                  <p className="line-clamp-1 text-lg font-bold text-[var(--text-primary)]">
+                  <p className="type-headline line-clamp-1 text-[var(--text-primary)]">
                     {form.title.trim() || 'Item Title Preview'}
                   </p>
                   <p className="line-clamp-2 text-sm text-[var(--text-secondary)]">
@@ -549,7 +550,7 @@ export function ReportFoundPage() {
                   <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-3 text-sm text-[var(--text-secondary)]">
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
-                      <span>Found {form.found_date}</span>
+                      <span className="tabular-nums">Found {form.found_date}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
@@ -566,13 +567,18 @@ export function ReportFoundPage() {
           </div>
 
           <div className="surface-card rounded-3xl p-5 space-y-3">
-            <h2 className="text-sm font-bold text-[var(--text-primary)]">Submission Checklist</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">Submission Checklist</h2>
+              <span className="tabular-nums type-caption rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-semibold text-[var(--text-secondary)]">
+                {readyCount} / {checklist.length}
+              </span>
+            </div>
             <ul className="space-y-2.5">
               {checklist.map((c) => (
                 <li key={c.label} className="flex items-start gap-2.5 text-sm">
                   <CheckCircle2
                     className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      c.done ? 'text-emerald-600' : 'text-[var(--border-strong)]'
+                      c.done ? 'text-[var(--status-returned-fg)]' : 'text-[var(--border-strong)]'
                     }`}
                     aria-hidden="true"
                   />

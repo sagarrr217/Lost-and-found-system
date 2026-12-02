@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Compass,
+  FileSearch,
   FolderKanban,
   Home,
   LogIn,
@@ -10,6 +11,7 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  PackageCheck,
   PlusCircle,
   Search,
   ShieldAlert,
@@ -36,7 +38,7 @@ export class AppErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="mx-auto mt-16 max-w-lg surface-card rounded-2xl p-8 text-center">
-          <h1 className="text-xl font-bold text-[var(--text-primary)]">Something went wrong</h1>
+          <h1 className="type-title text-[var(--text-primary)]">Something went wrong</h1>
           <p className="mt-2 text-base text-[var(--text-secondary)]">{this.state.message}</p>
           <Button
             className="mt-6"
@@ -69,11 +71,29 @@ export function AppLayout() {
   const navigate = useNavigate();
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const notifBtnRef = useRef<HTMLButtonElement>(null);
 
   const campusName = import.meta.env.VITE_CAMPUS_NAME || 'Crestview University';
 
+  useEffect(() => {
+    if (!notifOpen && !mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (notifOpen) {
+          setNotifOpen(false);
+          notifBtnRef.current?.focus();
+        }
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [notifOpen, mobileMenuOpen]);
+
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-semibold transition duration-150 ${
+    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold transition duration-150 ${
       isActive
         ? 'bg-[var(--brand-teal-soft)] text-[var(--brand-teal)]'
         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
@@ -87,18 +107,21 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur">
+      {/* Top Floating Liquid Glass Navigation */}
+      <header className="liquid-glass sticky top-0 z-[var(--z-sticky)] border-x-0 border-t-0">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
-          <Link to="/" className="flex min-w-0 shrink items-center gap-2 whitespace-nowrap rounded-xl py-1 hover:opacity-90 sm:shrink-0 sm:gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#163366] text-white shadow-xs">
-              <Compass className="h-5 w-5" aria-hidden="true" />
+          <Link
+            to="/"
+            className="flex min-w-0 shrink items-center gap-1.5 whitespace-nowrap rounded-xl py-1 hover:opacity-90 sm:shrink-0 sm:gap-2.5"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--btn-navy-bg)] text-white shadow-xs sm:h-9 sm:w-9">
+              <Compass className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 leading-tight">
-              <span className="block truncate whitespace-nowrap text-[15px] font-extrabold tracking-tight text-[var(--text-primary)] sm:text-base">
+              <span className="block truncate whitespace-nowrap text-sm font-bold tracking-tight text-[var(--text-primary)] sm:text-base">
                 Campus Lost &amp; Found
               </span>
-              <span className="hidden whitespace-nowrap text-xs font-medium text-[var(--text-muted)] sm:block">
+              <span className="type-caption hidden whitespace-nowrap font-medium text-[var(--text-muted)] sm:block">
                 {campusName}
               </span>
             </div>
@@ -123,8 +146,8 @@ export function AppLayout() {
                 <NavLink to="/messages" className={navLinkClass}>
                   <span>Messages</span>
                   {unreadMessages > 0 && (
-                    <span className="rounded-full bg-[var(--btn-primary-bg)] px-2 py-0.5 text-xs font-bold text-[var(--btn-primary-fg)]">
-                      {unreadMessages}
+                    <span className="tabular-nums type-caption rounded-full bg-[var(--btn-primary-bg)] px-2 py-0.5 font-bold text-[var(--btn-primary-fg)]">
+                      {unreadMessages > 99 ? '99+' : unreadMessages}
                     </span>
                   )}
                 </NavLink>
@@ -166,6 +189,7 @@ export function AppLayout() {
                 {/* Notifications dropdown */}
                 <div className="relative">
                   <button
+                    ref={notifBtnRef}
                     type="button"
                     onClick={() => setNotifOpen((o) => !o)}
                     aria-label={`Open notifications (${unreadNotifications} unread)`}
@@ -174,7 +198,7 @@ export function AppLayout() {
                   >
                     <Bell className="h-5 w-5" aria-hidden="true" />
                     {unreadNotifications > 0 && (
-                      <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">
+                      <span className="tabular-nums type-caption absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--btn-danger-bg)] px-1.5 font-bold text-white">
                         {unreadNotifications > 99 ? '99+' : unreadNotifications}
                       </span>
                     )}
@@ -187,15 +211,19 @@ export function AppLayout() {
                         onClick={() => setNotifOpen(false)}
                         aria-hidden="true"
                       />
-                      <div className="surface-card animate-dropdown absolute right-0 z-[var(--z-popover)] mt-2 w-80 overflow-hidden rounded-2xl shadow-xl sm:w-96">
-                        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
+                      <div
+                        role="dialog"
+                        aria-label="Recent notifications"
+                        className="liquid-glass-elevated animate-dropdown fixed inset-x-4 top-[4.5rem] z-[var(--z-popover)] overflow-hidden rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96"
+                      >
+                        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-2.5">
                           <span className="text-sm font-bold text-[var(--text-primary)]">Notifications</span>
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-1">
                             {unreadNotifications > 0 && (
                               <button
                                 type="button"
                                 onClick={() => void markAllNotificationsRead()}
-                                className="text-xs font-semibold text-[var(--brand-teal)] hover:underline"
+                                className="ui-btn ui-btn-ghost px-2.5 text-xs text-[var(--brand-teal)]"
                               >
                                 Mark all read
                               </button>
@@ -203,7 +231,7 @@ export function AppLayout() {
                             <Link
                               to="/notifications"
                               onClick={() => setNotifOpen(false)}
-                              className="text-xs font-semibold text-[var(--text-secondary)] hover:underline"
+                              className="ui-btn ui-btn-ghost px-2.5 text-xs"
                             >
                               See all
                             </Link>
@@ -220,7 +248,7 @@ export function AppLayout() {
                               <div
                                 key={n.id}
                                 className={`flex gap-3 p-4 transition ${
-                                  n.is_read ? '' : 'bg-[var(--brand-teal-soft)]/45'
+                                  n.is_read ? '' : 'bg-[var(--brand-teal-soft)]/50'
                                 }`}
                               >
                                 {n.item_photo_url ? (
@@ -239,35 +267,35 @@ export function AppLayout() {
                                     <p className="line-clamp-1 text-sm font-bold text-[var(--text-primary)]">
                                       {n.title}
                                     </p>
-                                      {!n.is_read && (
-                                        <span className="shrink-0 rounded-md bg-[var(--btn-primary-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--btn-primary-fg)]">
-                                          New
-                                        </span>
-                                      )}
-                                    </div>
-                                    <p className="mt-1 line-clamp-2 text-sm text-[var(--text-secondary)]">
-                                      {n.message}
-                                    </p>
-                                    <div className="mt-3 flex items-center gap-2">
-                                      <Link
-                                        to={n.action_url}
-                                        onClick={() => {
-                                          if (!n.is_read) void markNotificationRead(n.id);
-                                          setNotifOpen(false);
-                                        }}
-                                        className="ui-btn ui-btn-primary px-3 text-xs"
+                                    {!n.is_read && (
+                                      <span className="type-caption shrink-0 rounded-md bg-[var(--btn-primary-bg)] px-2 py-0.5 font-semibold text-[var(--btn-primary-fg)]">
+                                        New
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="mt-1 line-clamp-2 text-sm text-[var(--text-secondary)]">
+                                    {n.message}
+                                  </p>
+                                  <div className="mt-3 flex items-center gap-2">
+                                    <Link
+                                      to={n.action_url}
+                                      onClick={() => {
+                                        if (!n.is_read) void markNotificationRead(n.id);
+                                        setNotifOpen(false);
+                                      }}
+                                      className="ui-btn ui-btn-primary px-3 text-xs"
+                                    >
+                                      View Item
+                                    </Link>
+                                    {!n.is_read && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void markNotificationRead(n.id)}
+                                        className="ui-btn ui-btn-ghost px-3 text-xs"
                                       >
-                                        View Item
-                                      </Link>
-                                      {!n.is_read && (
-                                        <button
-                                          type="button"
-                                          onClick={() => void markNotificationRead(n.id)}
-                                          className="ui-btn ui-btn-ghost px-3 text-xs"
-                                        >
-                                          Mark read
-                                        </button>
-                                      )}
+                                        Mark read
+                                      </button>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -284,7 +312,7 @@ export function AppLayout() {
                   to="/profile"
                   className="hidden min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-sm font-semibold transition hover:bg-[var(--bg-subtle)] sm:flex"
                 >
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#163366] text-xs font-bold text-white">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--btn-navy-bg)] text-xs font-bold text-white">
                     {user.avatar_url ? (
                       <img src={user.avatar_url} alt={user.full_name} className="h-full w-full object-cover" />
                     ) : (
@@ -310,14 +338,14 @@ export function AppLayout() {
               aria-expanded={mobileMenuOpen}
               className="ui-icon-btn xl:hidden"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>
           </div>
         </div>
 
         {/* Mobile / Tablet Drawer */}
         {mobileMenuOpen && (
-          <div className="animate-dropdown border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 xl:hidden">
+          <div className="liquid-glass-elevated animate-dropdown border-x-0 border-b px-4 py-4 xl:hidden">
             <div className="grid gap-2">
               <Link
                 to="/report-found"
@@ -339,7 +367,7 @@ export function AppLayout() {
                 <Home className="h-4 w-4" aria-hidden="true" /> Home
               </NavLink>
               <NavLink to="/found" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>
-                <Search className="h-4 w-4" aria-hidden="true" /> Found Items
+                <PackageCheck className="h-4 w-4" aria-hidden="true" /> Found Items
               </NavLink>
               <NavLink to="/lost" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>
                 <Search className="h-4 w-4" aria-hidden="true" /> Lost Items
@@ -350,10 +378,16 @@ export function AppLayout() {
                     <FolderKanban className="h-4 w-4" aria-hidden="true" /> My Reports
                   </NavLink>
                   <NavLink to="/messages" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>
-                    <MessageSquare className="h-4 w-4" aria-hidden="true" /> Messages ({unreadMessages})
+                    <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                    <span>Messages</span>
+                    <span className="tabular-nums ml-auto text-xs text-[var(--text-muted)]">({unreadMessages})</span>
                   </NavLink>
                   <NavLink to="/notifications" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>
-                    <Bell className="h-4 w-4" aria-hidden="true" /> Notifications ({unreadNotifications})
+                    <Bell className="h-4 w-4" aria-hidden="true" />
+                    <span>Notifications</span>
+                    <span className="tabular-nums ml-auto text-xs text-[var(--text-muted)]">
+                      ({unreadNotifications})
+                    </span>
                   </NavLink>
                   <NavLink to="/profile" onClick={() => setMobileMenuOpen(false)} className={navLinkClass}>
                     <User className="h-4 w-4" aria-hidden="true" /> Profile &amp; Preferences
@@ -390,30 +424,30 @@ export function AppLayout() {
           <p>
             Campus Lost &amp; Found — {campusName}. Safe handovers at Security Desk Room 102, Library Reception, and Student Union.
           </p>
-          <div className="flex items-center gap-6 font-medium">
-            <Link to="/found" className="hover:text-[var(--text-primary)]">
+          <div className="flex items-center gap-2 font-medium">
+            <Link to="/found" className="inline-flex min-h-[44px] items-center rounded-lg px-3 hover:text-[var(--text-primary)]">
               Found Feed
             </Link>
-            <Link to="/lost" className="hover:text-[var(--text-primary)]">
+            <Link to="/lost" className="inline-flex min-h-[44px] items-center rounded-lg px-3 hover:text-[var(--text-primary)]">
               Lost Feed
             </Link>
-            <Link to="/notifications" className="hover:text-[var(--text-primary)]">
+            <Link to="/notifications" className="inline-flex min-h-[44px] items-center rounded-lg px-3 hover:text-[var(--text-primary)]">
               Alerts
             </Link>
           </div>
         </div>
       </footer>
 
-      {/* Mobile & Tablet Bottom Navigation Bar */}
+      {/* Mobile & Tablet Floating Liquid Glass Bottom Navigation Bar (5 Distinct Icons) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-[var(--z-fixed)] grid grid-cols-5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 py-1.5 backdrop-blur xl:hidden"
+        className="liquid-glass fixed inset-x-0 bottom-0 z-[var(--z-fixed)] grid grid-cols-5 border-x-0 border-b-0 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] xl:hidden"
       >
         <NavLink
           to="/"
           end
           className={({ isActive }) =>
-            `flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 text-xs font-semibold ${
+            `type-caption flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 font-semibold transition ${
               isActive ? 'text-[var(--brand-teal)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`
           }
@@ -424,29 +458,29 @@ export function AppLayout() {
         <NavLink
           to="/found"
           className={({ isActive }) =>
-            `flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 text-xs font-semibold ${
+            `type-caption flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 font-semibold transition ${
               isActive ? 'text-[var(--brand-teal)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`
           }
         >
-          <Search className="h-5 w-5" aria-hidden="true" />
+          <PackageCheck className="h-5 w-5" aria-hidden="true" />
           <span>Found</span>
         </NavLink>
         <NavLink
           to="/lost"
           className={({ isActive }) =>
-            `flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 text-xs font-semibold ${
+            `type-caption flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 font-semibold transition ${
               isActive ? 'text-[var(--brand-teal)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`
           }
         >
-          <Search className="h-5 w-5" aria-hidden="true" />
+          <FileSearch className="h-5 w-5" aria-hidden="true" />
           <span>Lost</span>
         </NavLink>
         <NavLink
           to={user ? '/messages' : '/login'}
           className={({ isActive }) =>
-            `relative flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 text-xs font-semibold ${
+            `type-caption relative flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 font-semibold transition ${
               isActive ? 'text-[var(--brand-teal)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`
           }
@@ -454,15 +488,15 @@ export function AppLayout() {
           <MessageSquare className="h-5 w-5" aria-hidden="true" />
           <span>Chat</span>
           {unreadMessages > 0 && (
-            <span className="absolute right-2 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] px-1 text-xs font-bold text-[var(--btn-primary-fg)]">
-              {unreadMessages}
+            <span className="tabular-nums type-caption absolute right-2 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] px-1 font-bold text-[var(--btn-primary-fg)]">
+              {unreadMessages > 99 ? '99+' : unreadMessages}
             </span>
           )}
         </NavLink>
         <NavLink
           to={user ? '/profile' : '/login'}
           className={({ isActive }) =>
-            `flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 text-xs font-semibold ${
+            `type-caption flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 font-semibold transition ${
               isActive ? 'text-[var(--brand-teal)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`
           }

@@ -41,7 +41,7 @@ export function LoginPage() {
     <div className="mx-auto max-w-md py-8">
       <div className="surface-card rounded-3xl p-6 sm:p-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+          <h1 className="type-title text-[var(--text-primary)]">
             Sign in to Campus Lost &amp; Found
           </h1>
           <p className="mt-2 text-base text-[var(--text-secondary)]">
@@ -52,7 +52,7 @@ export function LoginPage() {
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-red-300 bg-[var(--status-lost-bg)] p-4 text-sm font-medium text-[var(--status-lost-fg)] dark:border-red-900"
+            className="mb-4 rounded-xl border border-[var(--btn-danger-outline-border)] bg-[var(--status-lost-bg)] p-4 text-sm font-medium text-[var(--status-lost-fg)]"
           >
             {error}
           </div>
@@ -86,11 +86,14 @@ export function LoginPage() {
           </div>
 
           <div>
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-1 flex items-center justify-between gap-2">
               <label htmlFor="login-password" className="text-sm font-semibold text-[var(--text-primary)]">
                 Password <span className="ml-1 text-xs font-medium text-[var(--text-muted)]">(required)</span>
               </label>
-              <Link to="/forgot-password" className="text-sm font-semibold text-[var(--brand-teal)] hover:underline">
+              <Link
+                to="/forgot-password"
+                className="inline-flex min-h-[44px] items-center rounded-lg px-2 text-sm font-semibold text-[var(--brand-teal)] hover:underline"
+              >
                 Forgot password?
               </Link>
             </div>
@@ -110,7 +113,7 @@ export function LoginPage() {
                 aria-pressed={showPass}
                 aria-label={showPass ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPass((v) => !v)}
-                className="ui-icon-btn absolute right-0.5 top-1/2 -translate-y-1/2 border-0 bg-transparent"
+                className="ui-icon-btn absolute right-0 top-1/2 -translate-y-1/2 border-0 bg-transparent"
               >
                 {showPass ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
@@ -122,17 +125,20 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
+        <p className="mt-4 text-center text-sm text-[var(--text-secondary)]">
           New to campus?{' '}
-          <Link to="/signup" className="font-semibold text-[var(--brand-teal)] hover:underline">
+          <Link
+            to="/signup"
+            className="inline-flex min-h-[44px] items-center px-1.5 font-semibold text-[var(--brand-teal)] hover:underline"
+          >
             Create an account
           </Link>
         </p>
 
         {backendMode === 'local-server' && (
-          <div className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
+          <div className="surface-subtle mt-5 rounded-2xl p-4">
             <p className="text-sm font-bold text-[var(--text-primary)]">Preview / Development Quick Fill</p>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <p className="type-caption mt-1 text-[var(--text-secondary)]">
               Select a seeded campus account (password: <code className="font-mono-code">CampusPass!2026</code>)
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -220,7 +226,7 @@ export function SignupPage() {
             <UserPlus className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Create Campus Account</h1>
+            <h1 className="type-title text-[var(--text-primary)]">Create Campus Account</h1>
             <p className="mt-1 text-base text-[var(--text-secondary)]">
               Register with your college email to receive automatic verified status and real-time found-item alerts.
             </p>
@@ -230,7 +236,7 @@ export function SignupPage() {
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-red-300 bg-[var(--status-lost-bg)] p-4 text-sm font-medium text-[var(--status-lost-fg)] dark:border-red-900"
+            className="mb-4 rounded-xl border border-[var(--btn-danger-outline-border)] bg-[var(--status-lost-bg)] p-4 text-sm font-medium text-[var(--status-lost-fg)]"
           >
             {error}
           </div>
@@ -371,7 +377,7 @@ export function SignupPage() {
                 aria-pressed={showPass}
                 aria-label={showPass ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPass((v) => !v)}
-                className="ui-icon-btn absolute right-0.5 top-1/2 -translate-y-1/2 border-0 bg-transparent"
+                className="ui-icon-btn absolute right-0 top-1/2 -translate-y-1/2 border-0 bg-transparent"
               >
                 {showPass ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
               </button>
@@ -384,9 +390,12 @@ export function SignupPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
+        <p className="mt-4 text-center text-sm text-[var(--text-secondary)]">
           Already registered?{' '}
-          <Link to="/login" className="font-semibold text-[var(--brand-teal)] hover:underline">
+          <Link
+            to="/login"
+            className="inline-flex min-h-[44px] items-center px-1.5 font-semibold text-[var(--brand-teal)] hover:underline"
+          >
             Sign in
           </Link>
         </p>
@@ -421,11 +430,11 @@ export function ForgotPasswordPage() {
     <div className="mx-auto max-w-md py-8">
       <div className="surface-card rounded-3xl p-6 sm:p-8">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--brand-teal-soft)] text-[var(--brand-teal)]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-teal-soft)] text-[var(--brand-teal)]">
             <Mail className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold">Reset Your Password</h1>
+            <h1 className="type-title text-[var(--text-primary)]">Reset Your Password</h1>
             <p className="text-sm text-[var(--text-secondary)]">We will issue a secure reset link for your account.</p>
           </div>
         </div>
@@ -433,7 +442,7 @@ export function ForgotPasswordPage() {
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-red-300 bg-[var(--status-lost-bg)] p-4 text-sm text-[var(--status-lost-fg)]"
+            className="mb-4 rounded-xl border border-[var(--btn-danger-outline-border)] bg-[var(--status-lost-bg)] p-4 text-sm text-[var(--status-lost-fg)]"
           >
             {error}
           </div>
@@ -441,11 +450,11 @@ export function ForgotPasswordPage() {
 
         {message ? (
           <div className="space-y-4">
-            <div className="rounded-xl border border-emerald-300 bg-[var(--status-returned-bg)] p-4 text-sm text-[var(--status-returned-fg)]">
+            <div className="rounded-xl border border-[var(--status-returned-fg)]/30 bg-[var(--status-returned-bg)] p-4 text-sm text-[var(--status-returned-fg)]">
               {message}
             </div>
             {previewToken && (
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 text-sm">
+              <div className="surface-subtle rounded-xl p-4 text-sm">
                 <p className="font-bold text-[var(--text-primary)]">Local Preview Reset Link</p>
                 <p className="mt-1 text-[var(--text-secondary)]">
                   In production this is emailed via SMTP. Click below to open the reset page now:
@@ -481,8 +490,11 @@ export function ForgotPasswordPage() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
-          <Link to="/login" className="font-semibold text-[var(--brand-teal)] hover:underline">
+        <p className="mt-4 text-center text-sm text-[var(--text-secondary)]">
+          <Link
+            to="/login"
+            className="inline-flex min-h-[44px] items-center px-2 font-semibold text-[var(--brand-teal)] hover:underline"
+          >
             Back to Sign In
           </Link>
         </p>
@@ -523,13 +535,13 @@ export function ResetPasswordPage() {
   return (
     <div className="mx-auto max-w-md py-8">
       <div className="surface-card rounded-3xl p-6 sm:p-8">
-        <h1 className="text-2xl font-extrabold">Choose a New Password</h1>
+        <h1 className="type-title text-[var(--text-primary)]">Choose a New Password</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">Enter at least 8 characters for your updated password.</p>
 
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-red-300 bg-[var(--status-lost-bg)] p-4 text-sm text-[var(--status-lost-fg)]"
+            className="mt-4 rounded-xl border border-[var(--btn-danger-outline-border)] bg-[var(--status-lost-bg)] p-4 text-sm text-[var(--status-lost-fg)]"
           >
             {error}
           </div>

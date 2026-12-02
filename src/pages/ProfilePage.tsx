@@ -3,10 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Bell, Camera, LogOut, Monitor, Moon, Save, Sun } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme, type ThemeChoice } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { VerifiedBadge } from '../components/Badges';
-import { Button, FieldLabel } from '../components/ui/Primitives';
+import { Button, FieldLabel, SegmentedControl } from '../components/ui/Primitives';
 
 export function ProfilePage() {
   const { user, refreshUser, logout } = useAuth();
@@ -77,9 +77,9 @@ export function ProfilePage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Profile &amp; Account</h1>
+          <h1 className="type-display text-[var(--text-primary)]">Profile &amp; Account</h1>
           <p className="mt-1 text-base text-[var(--text-secondary)]">
-            Manage your campus identity, theme appearance, and notification preferences.
+            Manage your campus identity, appearance setting, and notification preferences.
           </p>
         </div>
         <Button variant="danger-outline" onClick={handleLogout}>
@@ -91,7 +91,7 @@ export function ProfilePage() {
       <section className="surface-card rounded-3xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center gap-6 border-b border-[var(--border-subtle)] pb-6">
           <div className="relative">
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[#163366] text-2xl font-bold text-white">
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[var(--btn-navy-bg)] text-2xl font-bold text-white">
               {avatarUrl ? (
                 <img src={avatarUrl} alt={user.full_name} className="h-full w-full object-cover" />
               ) : (
@@ -118,7 +118,7 @@ export function ProfilePage() {
 
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-2xl font-bold">{user.full_name}</h2>
+              <h2 className="type-title text-[var(--text-primary)]">{user.full_name}</h2>
               <VerifiedBadge isVerified={user.is_verified} role={user.role} />
             </div>
             <p className="text-base text-[var(--text-secondary)]">
@@ -188,37 +188,31 @@ export function ProfilePage() {
         </form>
       </section>
 
-      <section className="surface-card rounded-3xl p-6 space-y-4">
-        <h2 className="text-xl font-bold">Theme Preference</h2>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Light mode is enabled by default. Switch between Light, Dark, or follow your device setting.
-        </p>
-        <div className="grid grid-cols-3 gap-3">
-          {[
-            { id: 'light' as const, label: 'Light', icon: Sun },
-            { id: 'dark' as const, label: 'Dark', icon: Moon },
-            { id: 'system' as const, label: 'System', icon: Monitor },
-          ].map((opt) => {
-            const Icon = opt.icon;
-            const active = theme === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setTheme(opt.id)}
-                className={`ui-btn ${active ? 'ui-btn-primary' : 'ui-btn-secondary'}`}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {opt.label}
-              </button>
-            );
-          })}
+      <section className="surface-card rounded-3xl p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="type-headline text-[var(--text-primary)]">Theme Preference</h2>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Follows your device appearance by default, or lock Light or Dark mode at any time.
+            </p>
+          </div>
+          <SegmentedControl<ThemeChoice>
+            ariaLabel="Theme appearance mode"
+            roleMode="group"
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: 'light', label: 'Light', icon: <Sun className="h-4 w-4" /> },
+              { value: 'dark', label: 'Dark', icon: <Moon className="h-4 w-4" /> },
+              { value: 'system', label: 'System', icon: <Monitor className="h-4 w-4" /> },
+            ]}
+          />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-5">
           <div>
-            <p className="text-base font-bold">Notification Preferences</p>
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="type-headline text-[var(--text-primary)]">Notification Preferences</p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Choose which found-item categories and chat alerts trigger notifications.
             </p>
           </div>

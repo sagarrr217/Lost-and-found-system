@@ -189,7 +189,7 @@ export function MessagesPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Messages</h1>
+        <h1 className="type-display text-[var(--text-primary)]">Messages</h1>
         <p className="mt-1 text-base text-[var(--text-secondary)]">
           Private, item-linked messaging. Personal email addresses and phone numbers stay hidden.
         </p>
@@ -198,11 +198,12 @@ export function MessagesPage() {
       <div className="surface-card grid h-[calc(100dvh-15rem)] min-h-[540px] overflow-hidden rounded-3xl lg:grid-cols-12">
         {/* Conversation List */}
         <aside
-          className={`flex flex-col border-r border-[var(--border-subtle)] lg:col-span-4 ${
+          aria-label="Conversation threads"
+          className={`flex min-w-0 flex-col border-r border-[var(--border-subtle)] lg:col-span-4 ${
             conversationId ? 'hidden lg:flex' : 'flex'
           }`}
         >
-          <div className="border-b border-[var(--border-subtle)] px-5 py-4 text-sm font-bold">
+          <div className="tabular-nums border-b border-[var(--border-subtle)] px-5 py-4 text-sm font-bold text-[var(--text-primary)]">
             Conversations ({conversations.length})
           </div>
           <div className="flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto">
@@ -222,7 +223,7 @@ export function MessagesPage() {
                       selected ? 'bg-[var(--brand-teal-soft)]/55' : ''
                     }`}
                   >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#163366] text-sm font-bold text-white">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--btn-navy-bg)] text-sm font-bold text-white">
                       {c.other_participant.avatar_url ? (
                         <img
                           src={c.other_participant.avatar_url}
@@ -235,16 +236,18 @@ export function MessagesPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="truncate text-sm font-bold">{c.other_participant.full_name}</span>
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span className="truncate text-sm font-bold text-[var(--text-primary)]">
+                            {c.other_participant.full_name}
+                          </span>
                           <VerifiedBadge isVerified={c.other_participant.is_verified} compact />
                         </div>
-                        <span className="shrink-0 text-xs text-[var(--text-muted)]">
+                        <span className="type-caption tabular-nums shrink-0 text-[var(--text-muted)]">
                           {formatTime(c.last_message_at)}
                         </span>
                       </div>
                       {c.item_summary && (
-                        <p className="mt-0.5 truncate text-xs font-semibold text-[var(--brand-teal)]">
+                        <p className="type-caption mt-0.5 truncate font-semibold text-[var(--brand-teal)]">
                           {c.item_summary.title}
                         </p>
                       )}
@@ -253,7 +256,7 @@ export function MessagesPage() {
                           {c.last_message_preview || 'No messages yet'}
                         </p>
                         {c.unread_count > 0 && (
-                          <span className="shrink-0 rounded-full bg-[var(--btn-primary-bg)] px-2 py-0.5 text-xs font-bold text-[var(--btn-primary-fg)]">
+                          <span className="tabular-nums type-caption shrink-0 rounded-full bg-[var(--btn-primary-bg)] px-2 py-0.5 font-bold text-[var(--btn-primary-fg)]">
                             {c.unread_count}
                           </span>
                         )}
@@ -268,14 +271,15 @@ export function MessagesPage() {
 
         {/* Active Chat Thread */}
         <section
-          className={`flex flex-col lg:col-span-8 ${
+          aria-label="Active conversation"
+          className={`flex min-w-0 min-h-0 flex-col lg:col-span-8 ${
             conversationId ? 'flex' : 'hidden lg:flex'
-          } min-h-0`}
+          }`}
         >
           {!conversationId ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-[var(--text-muted)]">
               <MessageSquare className="h-12 w-12 opacity-40" aria-hidden="true" />
-              <p className="mt-3 text-lg font-bold text-[var(--text-primary)]">Select a conversation</p>
+              <p className="type-headline mt-3 text-[var(--text-primary)]">Select a conversation</p>
               <p className="mt-1 max-w-sm text-sm text-[var(--text-secondary)]">
                 Choose a thread on the left to coordinate item verification and safe on-campus collection.
               </p>
@@ -291,24 +295,26 @@ export function MessagesPage() {
               {/* Chat Header */}
               <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <button
                       type="button"
                       onClick={() => navigate('/messages')}
                       aria-label="Back to conversations"
                       className="ui-icon-btn lg:hidden"
                     >
-                      <ArrowLeft className="h-5 w-5" />
+                      <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                     </button>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-bold">{activeConv.other_participant.full_name}</span>
+                        <span className="text-base font-bold text-[var(--text-primary)]">
+                          {activeConv.other_participant.full_name}
+                        </span>
                         <VerifiedBadge
                           isVerified={activeConv.other_participant.is_verified}
                           role={activeConv.other_participant.role}
                         />
                       </div>
-                      <p className="text-sm text-[var(--text-muted)]">
+                      <p className="truncate text-sm text-[var(--text-muted)]">
                         {activeConv.other_participant.department} • {activeConv.other_participant.year_or_role}
                       </p>
                     </div>
@@ -335,7 +341,7 @@ export function MessagesPage() {
                 </div>
 
                 {activeConv.item_summary && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-subtle)]/80 px-3 py-2.5">
+                  <div className="surface-subtle flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
                     <div className="flex items-center gap-3 min-w-0">
                       {activeConv.item_summary.photo_url && (
                         <img
@@ -346,10 +352,12 @@ export function MessagesPage() {
                       )}
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-sm font-bold">{activeConv.item_summary.title}</span>
+                          <span className="truncate text-sm font-bold text-[var(--text-primary)]">
+                            {activeConv.item_summary.title}
+                          </span>
                           <StatusBadge status={activeConv.item_summary.status} mode={activeConv.item_type} />
                         </div>
-                        <p className="truncate text-xs text-[var(--text-secondary)]">
+                        <p className="type-caption tabular-nums truncate text-[var(--text-secondary)]">
                           {activeConv.item_summary.reference_code} • {activeConv.item_summary.location_name}
                           {activeConv.item_summary.collection_location
                             ? ` • Pickup: ${activeConv.item_summary.collection_location}`
@@ -370,7 +378,7 @@ export function MessagesPage() {
 
               {/* Messages Feed */}
               <div ref={messagesListRef} className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
-                <div className="mx-auto max-w-md rounded-xl bg-[var(--bg-subtle)]/75 px-4 py-2 text-center text-xs font-medium text-[var(--text-secondary)]">
+                <div className="surface-subtle type-caption mx-auto max-w-md rounded-xl px-4 py-2 text-center font-medium text-[var(--text-secondary)]">
                   Keep exchanges safe: arrange handovers at staffed campus desks during daylight hours.
                 </div>
 
@@ -378,7 +386,7 @@ export function MessagesPage() {
                   const mine = m.sender_id === user?.id;
                   if (m.message_type === 'system') {
                     return (
-                      <div key={m.id} className="py-1 text-center text-xs font-semibold text-[var(--text-muted)]">
+                      <div key={m.id} className="type-caption py-1 text-center font-semibold text-[var(--text-muted)]">
                         {m.body}
                       </div>
                     );
@@ -386,10 +394,10 @@ export function MessagesPage() {
                   if (m.message_type === 'collection_details' && m.metadata) {
                     return (
                       <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                        <div className="max-w-sm rounded-2xl border border-teal-300 bg-[var(--brand-teal-soft)] p-4 text-sm text-[var(--text-primary)] dark:border-teal-800">
+                        <div className="max-w-sm rounded-2xl border border-[var(--brand-teal)]/35 bg-[var(--brand-teal-soft)] p-4 text-sm text-[var(--text-primary)]">
                           <div className="flex items-center gap-2 font-bold text-[var(--brand-teal)]">
                             <MapPin className="h-4 w-4" aria-hidden="true" />
-                            Collection Details Shared
+                            Collection Details Pass
                           </div>
                           <p className="mt-2">
                             <strong>Location:</strong> {m.metadata.keeping_location}
@@ -404,7 +412,9 @@ export function MessagesPage() {
                               <strong>Instructions:</strong> {m.metadata.instructions}
                             </p>
                           )}
-                          <span className="mt-2 block text-xs text-[var(--text-muted)]">{formatTime(m.created_at)}</span>
+                          <span className="type-caption tabular-nums mt-2 block text-[var(--text-muted)]">
+                            {formatTime(m.created_at)}
+                          </span>
                         </div>
                       </div>
                     );
@@ -415,14 +425,14 @@ export function MessagesPage() {
                       <div
                         className={`max-w-[78%] rounded-2xl px-4 py-3 text-base shadow-xs ${
                           mine
-                            ? 'rounded-br-sm bg-[#163366] text-white'
-                            : 'rounded-bl-sm border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                            ? 'rounded-br-sm bg-[var(--btn-navy-bg)] text-white'
+                            : 'surface-subtle rounded-bl-sm text-[var(--text-primary)]'
                         }`}
                       >
                         <p className="whitespace-pre-wrap break-words">{m.body}</p>
                         <div
-                          className={`mt-1.5 flex items-center justify-end gap-1.5 text-xs ${
-                            mine ? 'text-blue-100' : 'text-[var(--text-muted)]'
+                          className={`type-caption tabular-nums mt-1.5 flex items-center justify-end gap-1.5 ${
+                            mine ? 'text-white/85' : 'text-[var(--text-muted)]'
                           }`}
                         >
                           <span>{formatTime(m.created_at)}</span>
@@ -461,7 +471,14 @@ export function MessagesPage() {
                     }}
                     className="field-control max-h-28 min-h-[48px] flex-1 resize-none"
                   />
-                  <Button type="submit" variant="primary" size="lg" loading={sending} disabled={!draft.trim()} aria-label="Send message">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    loading={sending}
+                    disabled={!draft.trim()}
+                    aria-label="Send message"
+                  >
                     <Send className="h-4 w-4" aria-hidden="true" />
                     <span className="hidden sm:inline">Send</span>
                   </Button>

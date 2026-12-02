@@ -85,16 +85,16 @@ export function ItemCard(props: FoundCardProps | LostCardProps) {
         )}
 
         <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-          <span className="inline-flex rounded-full bg-[var(--bg-surface)]/95 shadow-xs backdrop-blur-xs">
+          <span className="inline-flex rounded-full bg-[var(--bg-surface)] shadow-xs">
             <StatusBadge status={item.status} mode={props.type} />
           </span>
-          <span className="font-mono-code rounded-lg bg-slate-950/85 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+          <span className="font-mono-code tabular-nums type-caption rounded-lg bg-[#1D1D1F] px-2.5 py-1 font-semibold text-white">
             {item.reference_code}
           </span>
         </div>
 
         {item.photo_urls.length > 1 && (
-          <span className="absolute bottom-3 right-3 rounded-lg bg-slate-950/80 px-2.5 py-1 text-xs font-semibold text-white">
+          <span className="tabular-nums type-caption absolute bottom-3 right-3 rounded-lg bg-[#1D1D1F]/90 px-2.5 py-1 font-semibold text-white">
             +{item.photo_urls.length - 1} photos
           </span>
         )}
@@ -102,12 +102,12 @@ export function ItemCard(props: FoundCardProps | LostCardProps) {
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+          <span className="type-caption inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 font-semibold text-[var(--text-secondary)]">
             <CategoryIcon icon={item.category?.icon} className="h-3.5 w-3.5" />
             {item.category?.name}
           </span>
           {isFound && (item as FoundItem).category?.is_sensitive && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-pending-fg)]">
+            <span className="type-caption inline-flex items-center gap-1 font-semibold text-[var(--status-pending-fg)]">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               Protected
             </span>
@@ -116,7 +116,7 @@ export function ItemCard(props: FoundCardProps | LostCardProps) {
 
         <Link
           to={detailPath}
-          className="mt-3 line-clamp-1 text-lg font-bold tracking-tight text-[var(--text-primary)] hover:text-[var(--brand-teal)]"
+          className="type-headline mt-3 line-clamp-1 text-[var(--text-primary)] hover:text-[var(--brand-teal)]"
         >
           {item.title}
         </Link>
@@ -129,7 +129,7 @@ export function ItemCard(props: FoundCardProps | LostCardProps) {
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
             <dt className="sr-only">{isFound ? 'Found date' : 'Lost date'}</dt>
-            <dd>{isFound ? `Found ${dateStr}` : `Lost ${dateStr}`}</dd>
+            <dd className="tabular-nums">{isFound ? `Found ${dateStr}` : `Lost ${dateStr}`}</dd>
           </div>
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />

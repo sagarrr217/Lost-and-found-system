@@ -4,14 +4,16 @@ import { CheckCircle2, Edit3, Eye, PlusCircle, ShieldCheck } from 'lucide-react'
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { ClaimStatusBadge, StatusBadge } from '../components/Badges';
-import { Button } from '../components/ui/Primitives';
+import { CategoryIcon, ClaimStatusBadge, StatusBadge } from '../components/Badges';
+import { Button, SegmentedControl } from '../components/ui/Primitives';
 import type { FoundItem, ItemClaim, LostItem } from '../types/domain';
+
+type MyReportsTab = 'found' | 'lost' | 'claims_incoming' | 'claims_submitted';
 
 export function MyReportsPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
-  const [tab, setTab] = useState<'found' | 'lost' | 'claims_incoming' | 'claims_submitted'>('found');
+  const [tab, setTab] = useState<MyReportsTab>('found');
   const [foundItems, setFoundItems] = useState<FoundItem[]>([]);
   const [lostItems, setLostItems] = useState<LostItem[]>([]);
   const [incomingClaims, setIncomingClaims] = useState<ItemClaim[]>([]);
@@ -66,7 +68,7 @@ export function MyReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">My Reports &amp; Claims</h1>
+          <h1 className="type-display text-[var(--text-primary)]">My Reports &amp; Claims</h1>
           <p className="mt-1 text-base text-[var(--text-secondary)]">
             Manage items you reported, review incoming ownership claims, and track your claim requests.
           </p>
@@ -83,24 +85,19 @@ export function MyReportsPage() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-4">
-        {[
-          { id: 'found', label: `My Found Items (${foundItems.length})` },
-          { id: 'lost', label: `My Lost Items (${lostItems.length})` },
-          { id: 'claims_incoming', label: `Claims to Review (${pendingIncomingCount})` },
-          { id: 'claims_submitted', label: `My Submitted Claims (${submittedClaims.length})` },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id as typeof tab)}
-            className={`ui-btn ${tab === t.id ? 'ui-btn-primary' : 'ui-btn-secondary'}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {/* Segmented Tabs */}
+      <SegmentedControl<MyReportsTab>
+        roleMode="tablist"
+        ariaLabel="My reports and claims sections"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'found', label: 'My Found Items', count: foundItems.length },
+          { value: 'lost', label: 'My Lost Items', count: lostItems.length },
+          { value: 'claims_incoming', label: 'Claims to Review', count: pendingIncomingCount },
+          { value: 'claims_submitted', label: 'My Submitted Claims', count: submittedClaims.length },
+        ]}
+      />
 
       {loading ? (
         <div className="space-y-4">
@@ -114,7 +111,12 @@ export function MyReportsPage() {
             <div className="space-y-4">
               {foundItems.length === 0 ? (
                 <div className="surface-card rounded-2xl p-10 text-center">
-                  <p className="text-base font-bold">You have not reported any found items yet.</p>
+                  <p className="text-base font-bold text-[var(--text-primary)]">
+                    You have not reported any found items yet.
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    Found something on campus? Log it here to alert registered students and staff.
+                  </p>
                   <Link to="/report-found" className="ui-btn ui-btn-primary mt-4">
                     Report a Found Item
                   </Link>
@@ -126,23 +128,31 @@ export function MyReportsPage() {
                     className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 sm:p-5"
                   >
                     <div className="flex items-center gap-4 min-w-0">
-                      <img
-                        src={item.photo_urls[0]}
-                        alt={item.title}
-                        className="h-16 w-20 shrink-0 rounded-xl object-cover bg-[var(--bg-subtle)]"
-                      />
+                      {item.photo_urls[0] ? (
+                        <img
+                          src={item.photo_urls[0]}
+                          alt={item.title}
+                          className="h-16 w-20 shrink-0 rounded-xl object-cover bg-[var(--bg-subtle)]"
+                        />
+                      ) : (
+                        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+                          <CategoryIcon icon={item.category?.icon} className="h-6 w-6 opacity-70" />
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <StatusBadge status={item.status} mode="found" />
-                          <span className="font-mono-code text-xs text-[var(--text-muted)]">{item.reference_code}</span>
+                          <span className="font-mono-code tabular-nums type-caption text-[var(--text-muted)]">
+                            {item.reference_code}
+                          </span>
                           {Boolean(item.active_claims_count) && (
-                            <span className="rounded-full bg-[var(--status-pending-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-pending-fg)]">
+                            <span className="tabular-nums type-caption rounded-full bg-[var(--status-pending-bg)] px-2.5 py-0.5 font-semibold text-[var(--status-pending-fg)]">
                               {item.active_claims_count} active claim(s)
                             </span>
                           )}
                         </div>
-                        <h2 className="mt-1 truncate text-lg font-bold">{item.title}</h2>
-                        <p className="text-sm text-[var(--text-secondary)]">
+                        <h2 className="type-headline mt-1 truncate text-[var(--text-primary)]">{item.title}</h2>
+                        <p className="tabular-nums text-sm text-[var(--text-secondary)]">
                           Found {item.found_date} • {item.current_keeping_location}
                         </p>
                       </div>
@@ -171,7 +181,15 @@ export function MyReportsPage() {
             <div className="space-y-4">
               {lostItems.length === 0 ? (
                 <div className="surface-card rounded-2xl p-10 text-center">
-                  <p className="text-base font-bold">You have not reported any lost items.</p>
+                  <p className="text-base font-bold text-[var(--text-primary)]">
+                    You have not reported any lost items.
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    Misplaced something on campus? File a lost report so finders can contact you directly.
+                  </p>
+                  <Link to="/report-lost" className="ui-btn ui-btn-navy mt-4">
+                    Report a Lost Item
+                  </Link>
                 </div>
               ) : (
                 lostItems.map((item) => (
@@ -179,15 +197,30 @@ export function MyReportsPage() {
                     key={item.id}
                     className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 sm:p-5"
                   >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge status={item.status} mode="lost" />
-                        <span className="font-mono-code text-xs text-[var(--text-muted)]">{item.reference_code}</span>
+                    <div className="flex items-center gap-4 min-w-0">
+                      {item.photo_urls[0] ? (
+                        <img
+                          src={item.photo_urls[0]}
+                          alt={item.title}
+                          className="h-16 w-20 shrink-0 rounded-xl object-cover bg-[var(--bg-subtle)]"
+                        />
+                      ) : (
+                        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+                          <CategoryIcon icon={item.category?.icon} className="h-6 w-6 opacity-70" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge status={item.status} mode="lost" />
+                          <span className="font-mono-code tabular-nums type-caption text-[var(--text-muted)]">
+                            {item.reference_code}
+                          </span>
+                        </div>
+                        <h2 className="type-headline mt-1 truncate text-[var(--text-primary)]">{item.title}</h2>
+                        <p className="tabular-nums text-sm text-[var(--text-secondary)]">
+                          Lost {item.lost_date} • {item.lost_location?.name}
+                        </p>
                       </div>
-                      <h2 className="mt-1 truncate text-lg font-bold">{item.title}</h2>
-                      <p className="text-sm text-[var(--text-secondary)]">
-                        Lost {item.lost_date} • {item.lost_location?.name}
-                      </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Link to={`/lost/${item.id}`} className="ui-btn ui-btn-secondary">
@@ -211,16 +244,21 @@ export function MyReportsPage() {
           {tab === 'claims_incoming' && (
             <div className="space-y-4">
               {incomingClaims.length === 0 ? (
-                <div className="surface-card rounded-2xl p-10 text-center text-base text-[var(--text-muted)]">
-                  No claims have been submitted for your found items yet.
+                <div className="surface-card rounded-2xl p-10 text-center">
+                  <p className="text-base font-bold text-[var(--text-primary)]">
+                    No incoming ownership claims yet.
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    Claims submitted by campus owners on items you found will appear here for private verification.
+                  </p>
                 </div>
               ) : (
                 incomingClaims.map((c) => (
                   <div key={c.id} className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <ClaimStatusBadge status={c.status} />
-                        <span className="text-base font-bold">{c.found_item_title}</span>
+                        <span className="type-headline text-[var(--text-primary)]">{c.found_item_title}</span>
                       </div>
                       <p className="text-sm text-[var(--text-secondary)]">
                         Claimant: <strong>{c.claimant.full_name}</strong> ({c.claimant.department})
@@ -239,20 +277,28 @@ export function MyReportsPage() {
           {tab === 'claims_submitted' && (
             <div className="space-y-4">
               {submittedClaims.length === 0 ? (
-                <div className="surface-card rounded-2xl p-10 text-center text-base text-[var(--text-muted)]">
-                  You have not submitted any ownership claims yet.
+                <div className="surface-card rounded-2xl p-10 text-center">
+                  <p className="text-base font-bold text-[var(--text-primary)]">
+                    You have not submitted any ownership claims yet.
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    Spot your item in the Found feed? Submit a private claim to verify ownership.
+                  </p>
+                  <Link to="/found" className="ui-btn ui-btn-secondary mt-4">
+                    Browse Found Items
+                  </Link>
                 </div>
               ) : (
                 submittedClaims.map((c) => (
                   <div key={c.id} className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <ClaimStatusBadge status={c.status} />
-                        <span className="text-base font-bold">{c.found_item_title}</span>
+                        <span className="type-headline text-[var(--text-primary)]">{c.found_item_title}</span>
                       </div>
                       <p className="text-sm text-[var(--text-secondary)]">Your details: {c.proof_details}</p>
                       {c.verification_question && (
-                        <p className="text-sm font-semibold text-sky-700 dark:text-sky-300">
+                        <p className="text-sm font-semibold text-[var(--status-info-fg)]">
                           Question from finder: {c.verification_question}
                         </p>
                       )}

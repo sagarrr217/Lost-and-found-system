@@ -64,7 +64,7 @@ export function LostItemDetailPage() {
   if (error || !item) {
     return (
       <div className="mx-auto max-w-xl surface-card rounded-2xl p-8 text-center">
-        <h1 className="text-xl font-bold">Lost item report not found</h1>
+        <h1 className="type-title text-[var(--text-primary)]">Lost item report not found</h1>
         <p className="mt-2 text-base text-[var(--text-secondary)]">
           {error || 'This report may have been removed.'}
         </p>
@@ -77,6 +77,39 @@ export function LostItemDetailPage() {
 
   const isOwner = user?.id === item.reporter_id;
   const canManage = isOwner || isAdmin;
+
+  const recoverySteps = [
+    {
+      num: '1',
+      title: 'Missing Report Filed',
+      detail: item.lost_date,
+      state: 'done' as const,
+    },
+    {
+      num: '2',
+      title: 'Campus Search & Outreach',
+      detail:
+        item.status === 'returned'
+          ? 'Finder connected'
+          : item.status === 'archived'
+            ? 'Listing closed'
+            : 'Visible to campus finders',
+      state: item.status === 'returned' ? ('done' as const) : item.status === 'available' || item.status === 'claim_pending' ? ('active' as const) : ('upcoming' as const),
+    },
+    {
+      num: '3',
+      title: item.status === 'archived' ? 'Archived' : 'Recovered',
+      detail:
+        item.status === 'returned'
+          ? item.recovered_at
+            ? `Recovered ${item.recovered_at.slice(0, 10)}`
+            : 'Returned to owner'
+          : item.status === 'archived'
+            ? 'Closed by owner'
+            : 'Awaiting match',
+      state: item.status === 'returned' ? ('done' as const) : item.status === 'archived' ? ('active' as const) : ('upcoming' as const),
+    },
+  ];
 
   const handleContactOwner = async () => {
     if (!user) {
@@ -176,6 +209,39 @@ export function LostItemDetailPage() {
         )}
       </div>
 
+      {/* Recovery Milestone Strip */}
+      <nav aria-label="Recovery milestone progress" className="surface-card rounded-2xl p-4 sm:p-5">
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {recoverySteps.map((step) => {
+            const isDone = step.state === 'done';
+            const isActive = step.state === 'active';
+            return (
+              <li
+                key={step.num}
+                aria-current={isActive ? 'step' : undefined}
+                className="flex items-start gap-3"
+              >
+                <span
+                  className={`tabular-nums flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                    isDone
+                      ? 'bg-[var(--status-returned-bg)] text-[var(--status-returned-fg)]'
+                      : isActive
+                        ? 'bg-[var(--status-info-bg)] text-[var(--status-info-fg)]'
+                        : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  {isDone ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : step.num}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[var(--text-primary)]">{step.title}</p>
+                  <p className="type-caption tabular-nums text-[var(--text-secondary)]">{step.detail}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-6">
           <div className="surface-card overflow-hidden rounded-3xl">
@@ -200,8 +266,11 @@ export function LostItemDetailPage() {
                   type="button"
                   onClick={() => setActivePhotoIdx(idx)}
                   aria-label={`View photo ${idx + 1}`}
-                  className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
-                    activePhotoIdx === idx ? 'border-[#163366]' : 'border-transparent opacity-75 hover:opacity-100'
+                  aria-current={activePhotoIdx === idx ? 'true' : undefined}
+                  className={`min-h-[44px] h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                    activePhotoIdx === idx
+                      ? 'border-[var(--brand-navy)] opacity-100'
+                      : 'border-transparent opacity-75 hover:opacity-100'
                   }`}
                 >
                   <img src={url} alt={`Reference ${idx + 1}`} className="h-full w-full object-cover" />
@@ -215,42 +284,42 @@ export function LostItemDetailPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={item.status} mode="lost" />
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+              <span className="type-caption inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-subtle)] px-3 py-1 font-semibold text-[var(--text-secondary)]">
                 <CategoryIcon icon={item.category?.icon} className="h-3.5 w-3.5" />
                 {item.category?.name}
               </span>
             </div>
-            <span className="font-mono-code rounded-lg bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold">
+            <span className="font-mono-code tabular-nums type-caption rounded-lg bg-[var(--bg-subtle)] px-3 py-1 font-semibold">
               {item.reference_code}
             </span>
           </div>
 
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{item.title}</h1>
+            <h1 className="type-title text-[var(--text-primary)]">{item.title}</h1>
             <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-[var(--text-secondary)]">
               {item.description}
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[var(--bg-subtle)]/70 p-4 space-y-3 text-sm">
+          <div className="surface-subtle rounded-2xl p-4 space-y-3 text-sm">
             <div className="flex items-start gap-3">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-navy)]" aria-hidden="true" />
               <div>
-                <span className="text-xs font-semibold text-[var(--text-muted)]">Distinguishing Features</span>
+                <span className="type-caption font-semibold text-[var(--text-muted)]">Distinguishing Features</span>
                 <p className="font-semibold text-[var(--text-primary)]">{item.distinguishing_features}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               <div>
-                <span className="text-xs font-semibold text-[var(--text-muted)]">Approximate Date Lost</span>
-                <p className="font-semibold text-[var(--text-primary)]">{item.lost_date}</p>
+                <span className="type-caption font-semibold text-[var(--text-muted)]">Approximate Date Lost</span>
+                <p className="tabular-nums font-semibold text-[var(--text-primary)]">{item.lost_date}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               <div>
-                <span className="text-xs font-semibold text-[var(--text-muted)]">Last Known Location</span>
+                <span className="type-caption font-semibold text-[var(--text-muted)]">Last Known Location</span>
                 <p className="font-semibold text-[var(--text-primary)]">
                   {item.lost_location?.name}
                   {item.lost_location_detail ? ` — ${item.lost_location_detail}` : ''}
@@ -259,9 +328,9 @@ export function LostItemDetailPage() {
             </div>
             {item.reward_info && (
               <div className="flex items-start gap-3 border-t border-[var(--border-subtle)] pt-3">
-                <Gift className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <Gift className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-pending-fg)]" aria-hidden="true" />
                 <div>
-                  <span className="text-xs font-semibold text-[var(--text-muted)]">Appreciation / Reward Note</span>
+                  <span className="type-caption font-semibold text-[var(--text-muted)]">Appreciation / Reward Note</span>
                   <p className="font-medium text-[var(--text-primary)]">{item.reward_info}</p>
                 </div>
               </div>
@@ -269,14 +338,14 @@ export function LostItemDetailPage() {
           </div>
 
           {item.status === 'returned' && (
-            <div className="rounded-2xl border border-emerald-300 bg-[var(--status-returned-bg)] p-4 text-sm font-semibold text-[var(--status-returned-fg)] dark:border-emerald-800">
+            <div className="rounded-2xl border border-[var(--status-returned-fg)]/30 bg-[var(--status-returned-bg)] p-4 text-sm font-semibold text-[var(--status-returned-fg)]">
               <CheckCircle2 className="mr-2 inline h-4 w-4" aria-hidden="true" />
               This item has been marked as Recovered by the owner.
             </div>
           )}
 
           <div className="flex items-center gap-3 border-t border-[var(--border-subtle)] pt-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#163366] text-sm font-bold text-white">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--btn-navy-bg)] text-sm font-bold text-white">
               {item.reporter.avatar_url ? (
                 <img
                   src={item.reporter.avatar_url}
@@ -289,7 +358,7 @@ export function LostItemDetailPage() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base font-bold">{item.reporter.full_name}</span>
+                <span className="text-base font-bold text-[var(--text-primary)]">{item.reporter.full_name}</span>
                 <VerifiedBadge isVerified={item.reporter.is_verified} role={item.reporter.role} />
               </div>
               <p className="text-sm text-[var(--text-muted)]">

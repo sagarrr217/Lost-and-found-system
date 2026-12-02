@@ -42,7 +42,7 @@ export function CategoryIcon({ icon, className = 'h-4 w-4' }: { icon?: string; c
 export function StatusBadge({ status, mode = 'found' }: { status: ItemStatus; mode?: 'found' | 'lost' }) {
   if (status === 'returned') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-returned-bg)] px-3 py-1 text-xs font-semibold text-[var(--status-returned-fg)]">
+      <span className="type-caption inline-flex items-center gap-1.5 rounded-full bg-[var(--status-returned-bg)] px-3 py-1 font-semibold text-[var(--status-returned-fg)]">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {mode === 'lost' ? 'Recovered' : 'Returned'}
       </span>
@@ -50,7 +50,7 @@ export function StatusBadge({ status, mode = 'found' }: { status: ItemStatus; mo
   }
   if (status === 'claim_pending') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-pending-bg)] px-3 py-1 text-xs font-semibold text-[var(--status-pending-fg)]">
+      <span className="type-caption inline-flex items-center gap-1.5 rounded-full bg-[var(--status-pending-bg)] px-3 py-1 font-semibold text-[var(--status-pending-fg)]">
         <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {mode === 'lost' ? 'Match Pending' : 'Claim Pending'}
       </span>
@@ -58,7 +58,7 @@ export function StatusBadge({ status, mode = 'found' }: { status: ItemStatus; mo
   }
   if (status === 'archived') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-archived-bg)] px-3 py-1 text-xs font-semibold text-[var(--status-archived-fg)]">
+      <span className="type-caption inline-flex items-center gap-1.5 rounded-full bg-[var(--status-archived-bg)] px-3 py-1 font-semibold text-[var(--status-archived-fg)]">
         <Archive className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         Archived
       </span>
@@ -66,7 +66,7 @@ export function StatusBadge({ status, mode = 'found' }: { status: ItemStatus; mo
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+      className={`type-caption inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold ${
         mode === 'lost'
           ? 'bg-[var(--status-lost-bg)] text-[var(--status-lost-fg)]'
           : 'bg-[var(--status-found-bg)] text-[var(--status-found-fg)]'
@@ -86,7 +86,7 @@ export function ClaimStatusBadge({ status }: { status: ClaimStatus }) {
     },
     needs_info: {
       label: 'Question Asked',
-      cls: 'bg-sky-100 text-sky-900 dark:bg-sky-950/60 dark:text-sky-200',
+      cls: 'bg-[var(--status-info-bg)] text-[var(--status-info-fg)]',
     },
     approved: {
       label: 'Approved',
@@ -103,7 +103,7 @@ export function ClaimStatusBadge({ status }: { status: ClaimStatus }) {
   };
   const info = styles[status];
   return (
-    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${info.cls}`}>
+    <span className={`type-caption inline-flex items-center rounded-full px-3 py-1 font-semibold ${info.cls}`}>
       {info.label}
     </span>
   );
@@ -126,7 +126,7 @@ export function VerifiedBadge({
   return (
     <span
       title={label}
-      className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-teal-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-teal)]"
+      className="type-caption inline-flex items-center gap-1 rounded-full bg-[var(--brand-teal-soft)] px-2.5 py-0.5 font-semibold text-[var(--brand-teal)]"
     >
       <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       {!compact && <span>{label}</span>}

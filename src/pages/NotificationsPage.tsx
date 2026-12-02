@@ -4,7 +4,7 @@ import { Bell, CheckCheck, SlidersHorizontal } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { Button } from '../components/ui/Primitives';
+import { Button, SegmentedControl, SwitchToggle } from '../components/ui/Primitives';
 
 export function NotificationsPage() {
   const {
@@ -66,25 +66,48 @@ export function NotificationsPage() {
 
   const visible = filter === 'unread' ? notifications.filter((n) => !n.is_read) : notifications;
 
+  const prefChannels = [
+    {
+      key: 'found_item_alerts' as const,
+      label: 'New Found Item Alerts',
+      desc: 'Notify me when someone reports a found item on campus.',
+    },
+    {
+      key: 'message_alerts' as const,
+      label: 'Private Chat Messages',
+      desc: 'Notify me when someone sends a message in an item thread.',
+    },
+    {
+      key: 'claim_alerts' as const,
+      label: 'Ownership Claims & Verification',
+      desc: 'Alerts for claim requests, verification questions, and approvals.',
+    },
+    {
+      key: 'status_alerts' as const,
+      label: 'Item Status & Return Updates',
+      desc: 'Alerts when an item you claimed is marked Returned or updated.',
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Notifications</h1>
+          <h1 className="type-display text-[var(--text-primary)]">Notifications</h1>
           <p className="mt-1 text-base text-[var(--text-secondary)]">
             Real-time and offline-persisted alerts for newly found campus items, claims, and messages.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" onClick={() => setShowPrefs((v) => !v)}>
+          <Button variant="secondary" aria-expanded={showPrefs} onClick={() => setShowPrefs((v) => !v)}>
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             Preferences
           </Button>
           {unreadNotifications > 0 && (
             <Button variant="primary" onClick={() => void markAllNotificationsRead()}>
               <CheckCheck className="h-4 w-4" aria-hidden="true" />
-              Mark all read ({unreadNotifications})
+              <span className="tabular-nums">Mark all read ({unreadNotifications})</span>
             </Button>
           )}
         </div>
@@ -92,47 +115,34 @@ export function NotificationsPage() {
 
       {/* Notification Preferences Panel */}
       {showPrefs && (
-        <section className="surface-card rounded-3xl p-6 space-y-5">
-          <h2 className="text-xl font-bold">Notification Preferences</h2>
+        <section aria-label="Notification preferences" className="surface-card rounded-3xl p-6 space-y-5">
+          <h2 className="type-headline text-[var(--text-primary)]">Notification Preferences</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              {
-                key: 'found_item_alerts' as const,
-                label: 'New Found Item Alerts',
-                desc: 'Notify me when someone reports a found item on campus.',
-              },
-              {
-                key: 'message_alerts' as const,
-                label: 'Private Chat Messages',
-                desc: 'Notify me when someone sends a message in an item thread.',
-              },
-              {
-                key: 'claim_alerts' as const,
-                label: 'Ownership Claims & Verification',
-                desc: 'Alerts for claim requests, verification questions, and approvals.',
-              },
-              {
-                key: 'status_alerts' as const,
-                label: 'Item Status & Return Updates',
-                desc: 'Alerts when an item you claimed is marked Returned or updated.',
-              },
-            ].map((item) => (
-              <label
-                key={item.key}
-                className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-4"
-              >
-                <input
-                  type="checkbox"
-                  checked={prefs[item.key]}
-                  onChange={(e) => setPrefs((p) => ({ ...p, [item.key]: e.target.checked }))}
-                  className="mt-1 h-4 w-4 accent-[var(--brand-teal)]"
-                />
-                <div>
-                  <span className="block text-sm font-bold text-[var(--text-primary)]">{item.label}</span>
-                  <span className="mt-0.5 block text-sm text-[var(--text-secondary)]">{item.desc}</span>
+            {prefChannels.map((item) => {
+              const labelId = `pref-lbl-${item.key}`;
+              const descId = `pref-desc-${item.key}`;
+              return (
+                <div
+                  key={item.key}
+                  className="surface-subtle flex items-center justify-between gap-4 rounded-2xl p-4"
+                >
+                  <div className="min-w-0">
+                    <span id={labelId} className="block text-sm font-bold text-[var(--text-primary)]">
+                      {item.label}
+                    </span>
+                    <span id={descId} className="mt-0.5 block text-sm text-[var(--text-secondary)]">
+                      {item.desc}
+                    </span>
+                  </div>
+                  <SwitchToggle
+                    checked={prefs[item.key]}
+                    onChange={(next) => setPrefs((p) => ({ ...p, [item.key]: next }))}
+                    ariaLabelledBy={labelId}
+                    ariaDescribedBy={descId}
+                  />
                 </div>
-              </label>
-            ))}
+              );
+            })}
           </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-4">
@@ -146,6 +156,7 @@ export function NotificationsPage() {
                   <button
                     key={cat.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleCategoryWatch(cat.id)}
                     className={`ui-btn ${active ? 'ui-btn-primary' : 'ui-btn-secondary'}`}
                   >
@@ -167,38 +178,24 @@ export function NotificationsPage() {
         </section>
       )}
 
-      {/* Filter Pills */}
-      <div className="inline-flex gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5">
-        <button
-          type="button"
-          onClick={() => setFilter('all')}
-          className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold ${
-            filter === 'all'
-              ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
-              : 'text-[var(--text-secondary)]'
-          }`}
-        >
-          All ({notifications.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilter('unread')}
-          className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold ${
-            filter === 'unread'
-              ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
-              : 'text-[var(--text-secondary)]'
-          }`}
-        >
-          Unread ({unreadNotifications})
-        </button>
-      </div>
+      {/* Segmented Filter Tabs */}
+      <SegmentedControl<'all' | 'unread'>
+        roleMode="tablist"
+        ariaLabel="Filter notifications"
+        value={filter}
+        onChange={setFilter}
+        options={[
+          { value: 'all', label: 'All', count: notifications.length },
+          { value: 'unread', label: 'Unread', count: unreadNotifications },
+        ]}
+      />
 
       {/* Notification List */}
       <div className="space-y-4">
         {visible.length === 0 ? (
           <div className="surface-card rounded-2xl p-10 text-center">
             <Bell className="mx-auto h-10 w-10 text-[var(--text-muted)] opacity-55" aria-hidden="true" />
-            <h2 className="mt-3 text-lg font-bold">No notifications to display</h2>
+            <h2 className="type-headline mt-3 text-[var(--text-primary)]">No notifications to display</h2>
             <p className="mt-1 text-base text-[var(--text-secondary)]">
               You will be notified whenever a new Found Item is reported or someone messages you.
             </p>
@@ -208,7 +205,7 @@ export function NotificationsPage() {
             <article
               key={n.id}
               className={`surface-card flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between ${
-                n.is_read ? '' : 'border-l-4 border-l-[var(--brand-teal)] bg-[var(--brand-teal-soft)]/30'
+                n.is_read ? '' : 'border-l-4 border-l-[var(--brand-teal)] bg-[var(--brand-teal-soft)]/35'
               }`}
             >
               <div className="flex items-start gap-4 min-w-0">
@@ -228,13 +225,13 @@ export function NotificationsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-bold text-[var(--text-primary)]">{n.title}</h2>
                     {!n.is_read && (
-                      <span className="rounded-full bg-[var(--btn-primary-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--btn-primary-fg)]">
+                      <span className="type-caption rounded-full bg-[var(--btn-primary-bg)] px-2.5 py-0.5 font-bold text-[var(--btn-primary-fg)]">
                         New
                       </span>
                     )}
                   </div>
                   <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{n.message}</p>
-                  <p className="text-xs text-[var(--text-muted)]">
+                  <p className="type-caption tabular-nums text-[var(--text-muted)]">
                     {new Date(n.created_at).toLocaleString()}
                   </p>
                 </div>

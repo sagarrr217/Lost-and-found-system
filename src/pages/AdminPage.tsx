@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { StatusBadge, VerifiedBadge } from '../components/Badges';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { Button, FieldLabel } from '../components/ui/Primitives';
+import { Button, FieldLabel, SegmentedControl, SwitchToggle } from '../components/ui/Primitives';
 import type {
   AdminAnalytics,
   Announcement,
@@ -98,8 +98,8 @@ export function AdminPage() {
     return (
       <div className="mx-auto max-w-lg py-12">
         <div className="surface-card rounded-3xl p-8 text-center">
-          <ShieldAlert className="mx-auto h-12 w-12 text-red-600" aria-hidden="true" />
-          <h1 className="mt-4 text-2xl font-extrabold">403 — Administrator Access Required</h1>
+          <ShieldAlert className="mx-auto h-12 w-12 text-[var(--error-fg)]" aria-hidden="true" />
+          <h1 className="type-title mt-4 text-[var(--text-primary)]">403 — Administrator Access Required</h1>
           <p className="mt-2 text-base text-[var(--text-secondary)]">
             This dashboard is restricted to verified college administrators and safety moderators.
           </p>
@@ -207,43 +207,45 @@ export function AdminPage() {
     }
   };
 
+  const openQueueCount = modReports.filter((r) => r.status === 'open').length;
+  const maxCategoryTotal = analytics
+    ? Math.max(1, ...analytics.by_category.map((r) => r.lost_count + r.found_count))
+    : 1;
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Campus Admin &amp; Safety Console</h1>
+        <h1 className="type-display text-[var(--text-primary)]">Campus Admin &amp; Safety Console</h1>
         <p className="mt-1 text-base text-[var(--text-secondary)]">
           Manage users, moderate flagged reports and chats, configure campus locations, and track return rates.
         </p>
       </div>
 
-      {/* Tab Nav */}
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-4">
-        {[
-          { id: 'analytics', label: 'Analytics & Stats', icon: BarChart3 },
-          { id: 'reports_items', label: `All Reports (${foundItems.length + lostItems.length})`, icon: ShieldCheck },
-          { id: 'users', label: `Users (${usersList.length})`, icon: Users },
+      {/* Segmented Console Tabs */}
+      <SegmentedControl<AdminTab>
+        roleMode="tablist"
+        ariaLabel="Admin console sections"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'analytics', label: 'Overview', icon: <BarChart3 className="h-4 w-4" /> },
           {
-            id: 'moderation',
-            label: `Moderation Queue (${modReports.filter((r) => r.status === 'open').length})`,
-            icon: AlertTriangle,
+            value: 'reports_items',
+            label: 'All Reports',
+            count: foundItems.length + lostItems.length,
+            icon: <ShieldCheck className="h-4 w-4" />,
           },
-          { id: 'taxonomy', label: 'Categories & Locations', icon: FolderCog },
-          { id: 'announcements', label: 'Announcements', icon: Megaphone },
-        ].map((t) => {
-          const Icon = t.icon;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id as AdminTab)}
-              className={`ui-btn ${tab === t.id ? 'ui-btn-navy' : 'ui-btn-secondary'}`}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
+          { value: 'users', label: 'Users', count: usersList.length, icon: <Users className="h-4 w-4" /> },
+          {
+            value: 'moderation',
+            label: 'Moderation',
+            count: openQueueCount,
+            icon: <AlertTriangle className="h-4 w-4" />,
+          },
+          { value: 'taxonomy', label: 'Taxonomy', icon: <FolderCog className="h-4 w-4" /> },
+          { value: 'announcements', label: 'Announcements', count: announcements.length, icon: <Megaphone className="h-4 w-4" /> },
+        ]}
+      />
 
       {loading ? (
         <div className="space-y-4">
@@ -261,30 +263,30 @@ export function AdminPage() {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="surface-card rounded-2xl p-5">
                   <p className="text-sm font-semibold text-[var(--text-muted)]">Return Success Rate</p>
-                  <p className="mt-2 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                  <p className="type-title tabular-nums mt-2 text-[var(--status-returned-fg)]">
                     {analytics.return_rate_percent}%
                   </p>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                  <p className="tabular-nums mt-1 text-sm text-[var(--text-secondary)]">
                     {analytics.successfully_returned} of {analytics.total_reported} reports returned
                   </p>
                 </div>
                 <div className="surface-card rounded-2xl p-5">
                   <p className="text-sm font-semibold text-[var(--text-muted)]">Registered Campus Users</p>
-                  <p className="mt-2 text-3xl font-extrabold">{analytics.total_users}</p>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                  <p className="type-title tabular-nums mt-2 text-[var(--text-primary)]">{analytics.total_users}</p>
+                  <p className="tabular-nums mt-1 text-sm text-[var(--text-secondary)]">
                     {analytics.verified_users} verified • {analytics.suspended_users} suspended
                   </p>
                 </div>
                 <div className="surface-card rounded-2xl p-5">
                   <p className="text-sm font-semibold text-[var(--text-muted)]">Pending Ownership Claims</p>
-                  <p className="mt-2 text-3xl font-extrabold text-[var(--status-pending-fg)]">
+                  <p className="type-title tabular-nums mt-2 text-[var(--status-pending-fg)]">
                     {analytics.pending_claims}
                   </p>
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">Awaiting finder verification</p>
                 </div>
                 <div className="surface-card rounded-2xl p-5">
                   <p className="text-sm font-semibold text-[var(--text-muted)]">Open Safety Reports</p>
-                  <p className="mt-2 text-3xl font-extrabold text-red-600 dark:text-red-400">
+                  <p className="type-title tabular-nums mt-2 text-[var(--error-fg)]">
                     {analytics.open_moderation_reports}
                   </p>
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">Flagged items or chats</p>
@@ -293,22 +295,23 @@ export function AdminPage() {
 
               <div className="grid gap-6 lg:grid-cols-2">
                 <div className="surface-card rounded-2xl p-6 space-y-4">
-                  <h2 className="text-xl font-bold">Reports by Category</h2>
+                  <h2 className="type-headline text-[var(--text-primary)]">Reports by Category</h2>
                   <div className="space-y-3">
                     {analytics.by_category.map((row) => {
                       const total = row.lost_count + row.found_count;
+                      const widthPct = total === 0 ? 0 : Math.max(6, Math.round((total / maxCategoryTotal) * 100));
                       return (
                         <div key={row.category_name} className="space-y-1.5 text-sm">
                           <div className="flex flex-wrap justify-between gap-2 font-semibold">
-                            <span>{row.category_name}</span>
-                            <span className="text-[var(--text-muted)]">
+                            <span className="text-[var(--text-primary)]">{row.category_name}</span>
+                            <span className="tabular-nums text-[var(--text-muted)]">
                               {row.found_count} found / {row.lost_count} lost / {row.returned_count} returned
                             </span>
                           </div>
                           <div className="h-2.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                             <div
-                              className="bar-striped h-full rounded-full bg-[var(--brand-teal)]"
-                              style={{ width: `${Math.min(100, total * 14)}%` }}
+                              className="bar-striped h-full rounded-full bg-[var(--brand-teal)] transition-all"
+                              style={{ width: `${widthPct}%` }}
                             />
                           </div>
                         </div>
@@ -318,15 +321,17 @@ export function AdminPage() {
                 </div>
 
                 <div className="surface-card rounded-2xl p-6 space-y-4">
-                  <h2 className="text-xl font-bold">Top Campus Locations</h2>
+                  <h2 className="type-headline text-[var(--text-primary)]">Top Campus Locations</h2>
                   <div className="space-y-2">
                     {analytics.by_location.map((loc) => (
                       <div
                         key={loc.location_name}
-                        className="flex items-center justify-between rounded-xl bg-[var(--bg-subtle)]/70 px-4 py-3 text-sm"
+                        className="surface-subtle flex items-center justify-between rounded-xl px-4 py-3 text-sm"
                       >
-                        <span className="font-semibold">{loc.location_name}</span>
-                        <span className="font-mono-code font-bold">{loc.total_count} reports</span>
+                        <span className="font-semibold text-[var(--text-primary)]">{loc.location_name}</span>
+                        <span className="font-mono-code tabular-nums font-bold text-[var(--text-primary)]">
+                          {loc.total_count} reports
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -338,7 +343,9 @@ export function AdminPage() {
           {tab === 'reports_items' && (
             <div className="space-y-6">
               <div className="space-y-3">
-                <h2 className="text-xl font-bold">Found Item Reports ({foundItems.length})</h2>
+                <h2 className="type-headline tabular-nums text-[var(--text-primary)]">
+                  Found Item Reports ({foundItems.length})
+                </h2>
                 <div tabIndex={0} role="region" aria-label="Found reports table" className="table-wrapper">
                   <table className="responsive-table">
                     <thead>
@@ -360,7 +367,7 @@ export function AdminPage() {
                             >
                               {fi.title}
                             </Link>
-                            <div className="text-xs text-[var(--text-muted)]">
+                            <div className="font-mono-code tabular-nums type-caption text-[var(--text-muted)]">
                               {fi.reference_code} {fi.is_flagged ? '• FLAGGED' : ''}
                             </div>
                           </td>
@@ -404,7 +411,9 @@ export function AdminPage() {
               </div>
 
               <div className="space-y-3">
-                <h2 className="text-xl font-bold">Lost Item Reports ({lostItems.length})</h2>
+                <h2 className="type-headline tabular-nums text-[var(--text-primary)]">
+                  Lost Item Reports ({lostItems.length})
+                </h2>
                 <div tabIndex={0} role="region" aria-label="Lost reports table" className="table-wrapper">
                   <table className="responsive-table">
                     <thead>
@@ -426,7 +435,7 @@ export function AdminPage() {
                             >
                               {li.title}
                             </Link>
-                            <div className="text-xs text-[var(--text-muted)]">
+                            <div className="font-mono-code tabular-nums type-caption text-[var(--text-muted)]">
                               {li.reference_code} {li.is_flagged ? '• FLAGGED' : ''}
                             </div>
                           </td>
@@ -487,24 +496,24 @@ export function AdminPage() {
                     <tr key={u.id}>
                       <td data-label="User">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold">{u.full_name}</span>
+                          <span className="font-bold text-[var(--text-primary)]">{u.full_name}</span>
                           <VerifiedBadge isVerified={u.is_verified} role={u.role} />
                         </div>
-                        <div className="text-xs text-[var(--text-muted)]">
+                        <div className="type-caption text-[var(--text-muted)]">
                           {u.email} • {u.admin_role || u.role}
                         </div>
                       </td>
                       <td data-label="Department">
                         {u.department}
-                        <div className="text-xs text-[var(--text-muted)]">{u.year_or_role}</div>
+                        <div className="type-caption text-[var(--text-muted)]">{u.year_or_role}</div>
                       </td>
                       <td data-label="Status">
                         {u.is_suspended ? (
-                          <span className="rounded-full bg-[var(--status-lost-bg)] px-3 py-1 text-xs font-semibold text-[var(--status-lost-fg)]">
+                          <span className="type-caption rounded-full bg-[var(--status-lost-bg)] px-3 py-1 font-semibold text-[var(--status-lost-fg)]">
                             Suspended
                           </span>
                         ) : (
-                          <span className="rounded-full bg-[var(--status-returned-bg)] px-3 py-1 text-xs font-semibold text-[var(--status-returned-fg)]">
+                          <span className="type-caption rounded-full bg-[var(--status-returned-bg)] px-3 py-1 font-semibold text-[var(--status-returned-fg)]">
                             Active
                           </span>
                         )}
@@ -547,19 +556,27 @@ export function AdminPage() {
                   <div key={r.id} className="surface-card rounded-2xl p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-bold uppercase">
+                        <span className="type-caption rounded-md bg-[var(--bg-subtle)] px-2.5 py-1 font-bold uppercase text-[var(--text-secondary)]">
                           {r.target_type.replace('_', ' ')}
                         </span>
-                        <span className="text-base font-bold">{r.target_label}</span>
+                        <span className="text-base font-bold text-[var(--text-primary)]">{r.target_label}</span>
                       </div>
-                      <span className="rounded-full bg-[var(--status-pending-bg)] px-3 py-1 text-xs font-semibold text-[var(--status-pending-fg)]">
+                      <span
+                        className={`type-caption rounded-full px-3 py-1 font-semibold ${
+                          r.status === 'resolved'
+                            ? 'bg-[var(--status-returned-bg)] text-[var(--status-returned-fg)]'
+                            : r.status === 'dismissed'
+                              ? 'bg-[var(--status-archived-bg)] text-[var(--status-archived-fg)]'
+                              : 'bg-[var(--status-pending-bg)] text-[var(--status-pending-fg)]'
+                        }`}
+                      >
                         {r.status}
                       </span>
                     </div>
                     <p className="text-sm text-[var(--text-secondary)]">
                       <strong>Reason:</strong> {r.reason} — {r.details}
                     </p>
-                    <p className="text-xs text-[var(--text-muted)]">
+                    <p className="type-caption tabular-nums text-[var(--text-muted)]">
                       Reported by {r.reporter?.full_name} on {new Date(r.created_at).toLocaleString()}
                     </p>
                     {r.status !== 'resolved' && r.status !== 'dismissed' && (
@@ -595,7 +612,7 @@ export function AdminPage() {
           {tab === 'taxonomy' && (
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="surface-card rounded-2xl p-6 space-y-4">
-                <h2 className="text-xl font-bold">Categories</h2>
+                <h2 className="type-headline text-[var(--text-primary)]">Categories</h2>
                 <form onSubmit={handleCreateCategory} className="flex flex-wrap items-center gap-3">
                   <input
                     type="text"
@@ -605,48 +622,58 @@ export function AdminPage() {
                     onChange={(e) => setNewCatName(e.target.value)}
                     className="field-control flex-1"
                   />
-                  <label className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-3 text-sm font-medium">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] pl-3 pr-1">
+                    <span id="cat-sensitive-lbl" className="text-sm font-medium text-[var(--text-primary)]">
+                      Sensitive
+                    </span>
+                    <SwitchToggle
                       checked={newCatSensitive}
-                      onChange={(e) => setNewCatSensitive(e.target.checked)}
-                      className="h-5 w-5 accent-[var(--brand-teal)]"
+                      onChange={setNewCatSensitive}
+                      ariaLabelledBy="cat-sensitive-lbl"
                     />
-                    Sensitive
-                  </label>
+                  </div>
                   <Button type="submit" variant="primary">
                     Add
                   </Button>
                 </form>
 
                 <div className="divide-y divide-[var(--border-subtle)]">
-                  {categories.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between py-3 text-sm">
-                      <div>
-                        <span className="font-semibold">{c.name}</span>
-                        {c.is_sensitive && (
-                          <span className="ml-2 rounded-md bg-[var(--status-pending-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--status-pending-fg)]">
-                            Sensitive
+                  {categories.map((c) => {
+                    const rowId = `cat-name-${c.id}`;
+                    return (
+                      <div key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                        <div className="min-w-0">
+                          <span id={rowId} className="font-semibold text-[var(--text-primary)]">
+                            {c.name}
                           </span>
-                        )}
+                          {c.is_sensitive && (
+                            <span className="type-caption ml-2 rounded-md bg-[var(--status-pending-bg)] px-2 py-0.5 font-semibold text-[var(--status-pending-fg)]">
+                              Sensitive
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className="type-caption font-medium text-[var(--text-muted)]">
+                            {c.is_active ? 'Active' : 'Hidden'}
+                          </span>
+                          <SwitchToggle
+                            checked={c.is_active}
+                            ariaLabel={`Toggle ${c.name} active`}
+                            onChange={(next) =>
+                              void api
+                                .updateCategory(c.id, { is_active: next })
+                                .then(() => Promise.all([loadAll(), refreshMeta()]))
+                            }
+                          />
+                        </div>
                       </div>
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
-                          void api
-                            .updateCategory(c.id, { is_active: !c.is_active })
-                            .then(() => Promise.all([loadAll(), refreshMeta()]))
-                        }
-                      >
-                        {c.is_active ? 'Active' : 'Hidden'}
-                      </Button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="surface-card rounded-2xl p-6 space-y-4">
-                <h2 className="text-xl font-bold">Campus Locations</h2>
+                <h2 className="type-headline text-[var(--text-primary)]">Campus Locations</h2>
                 <form onSubmit={handleCreateLocation} className="grid gap-3 sm:grid-cols-3">
                   <input
                     type="text"
@@ -684,23 +711,27 @@ export function AdminPage() {
 
                 <div className="divide-y divide-[var(--border-subtle)]">
                   {locations.map((l) => (
-                    <div key={l.id} className="flex items-center justify-between py-3 text-sm">
-                      <div>
-                        <span className="font-semibold">{l.name}</span>
-                        <span className="ml-2 font-mono-code text-xs text-[var(--text-muted)]">
+                    <div key={l.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                      <div className="min-w-0">
+                        <span className="font-semibold text-[var(--text-primary)]">{l.name}</span>
+                        <span className="font-mono-code type-caption ml-2 text-[var(--text-muted)]">
                           {l.building_code} • {l.zone}
                         </span>
                       </div>
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
-                          void api
-                            .updateLocation(l.id, { is_active: !l.is_active })
-                            .then(() => Promise.all([loadAll(), refreshMeta()]))
-                        }
-                      >
-                        {l.is_active ? 'Active' : 'Hidden'}
-                      </Button>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="type-caption font-medium text-[var(--text-muted)]">
+                          {l.is_active ? 'Active' : 'Hidden'}
+                        </span>
+                        <SwitchToggle
+                          checked={l.is_active}
+                          ariaLabel={`Toggle ${l.name} active`}
+                          onChange={(next) =>
+                            void api
+                              .updateLocation(l.id, { is_active: next })
+                              .then(() => Promise.all([loadAll(), refreshMeta()]))
+                          }
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -711,7 +742,7 @@ export function AdminPage() {
           {tab === 'announcements' && (
             <div className="grid gap-6 lg:grid-cols-12">
               <form onSubmit={handleCreateAnnouncement} className="surface-card rounded-2xl p-6 space-y-4 lg:col-span-5">
-                <h2 className="text-xl font-bold">Publish Campus Announcement</h2>
+                <h2 className="type-headline text-[var(--text-primary)]">Publish Campus Announcement</h2>
                 <div>
                   <FieldLabel htmlFor="ann-title" required>
                     Title
@@ -758,28 +789,43 @@ export function AdminPage() {
 
               <div className="space-y-4 lg:col-span-7">
                 {announcements.map((a) => (
-                  <div key={a.id} className="surface-card flex items-start justify-between gap-4 rounded-2xl p-5">
-                    <div>
-                      <span className="text-base font-bold">{a.title}</span>
-                      <p className="mt-1 text-sm text-[var(--text-secondary)]">{a.body}</p>
+                  <div key={a.id} className="surface-card flex flex-wrap items-start justify-between gap-4 rounded-2xl p-5">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-base font-bold text-[var(--text-primary)]">{a.title}</span>
+                        <span
+                          className={`type-caption rounded-full px-2.5 py-0.5 font-semibold uppercase ${
+                            a.severity === 'warning'
+                              ? 'bg-[var(--status-pending-bg)] text-[var(--status-pending-fg)]'
+                              : a.severity === 'success'
+                                ? 'bg-[var(--status-returned-bg)] text-[var(--status-returned-fg)]'
+                                : 'bg-[var(--status-info-bg)] text-[var(--status-info-fg)]'
+                          }`}
+                        >
+                          {a.severity}
+                        </span>
+                      </div>
+                      <p className="text-sm text-[var(--text-secondary)]">{a.body}</p>
                     </div>
-                    <div className="flex shrink-0 gap-2">
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="type-caption font-medium text-[var(--text-muted)]">
+                        {a.is_active ? 'Active' : 'Paused'}
+                      </span>
+                      <SwitchToggle
+                        checked={a.is_active}
+                        ariaLabel={`Toggle announcement ${a.title}`}
+                        onChange={(next) =>
                           void api
-                            .updateAnnouncement(a.id, { is_active: !a.is_active })
+                            .updateAnnouncement(a.id, { is_active: next })
                             .then(() => Promise.all([loadAll(), refreshMeta()]))
                         }
-                      >
-                        {a.is_active ? 'Active' : 'Paused'}
-                      </Button>
+                      />
                       <Button
                         variant="danger-outline"
                         onClick={() =>
                           void api.deleteAnnouncement(a.id).then(() => Promise.all([loadAll(), refreshMeta()]))
                         }
-                        aria-label="Delete announcement"
+                        aria-label={`Delete announcement ${a.title}`}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </Button>

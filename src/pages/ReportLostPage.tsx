@@ -80,6 +80,7 @@ export function ReportLostPage() {
     { label: 'Distinguishing features included', done: form.distinguishing_features.trim().length >= 5 },
     { label: 'Last known campus area selected', done: Boolean(form.lost_location_id) },
   ];
+  const readyCount = checklist.filter((c) => c.done).length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,12 +125,12 @@ export function ReportLostPage() {
       <div className="space-y-2">
         <Link
           to="/lost"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Lost Items
         </Link>
-        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        <h1 className="type-display text-[var(--text-primary)]">
           {isEditing ? 'Edit Lost Item Report' : 'Report a Lost Item'}
         </h1>
         <p className="max-w-2xl text-base text-[var(--text-secondary)]">
@@ -140,7 +141,7 @@ export function ReportLostPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-300 bg-[var(--status-lost-bg)] p-4 text-sm font-medium text-[var(--status-lost-fg)] dark:border-red-900"
+          className="rounded-2xl border border-[var(--btn-danger-outline-border)] bg-[var(--status-lost-bg)] p-4 text-sm font-medium text-[var(--status-lost-fg)]"
         >
           {error}
         </div>
@@ -301,7 +302,7 @@ export function ReportLostPage() {
               />
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-4 space-y-2">
+            <div className="surface-subtle rounded-2xl p-4 space-y-2">
               <FieldLabel htmlFor="lst-reward">Optional Thank-You / Reward Note</FieldLabel>
               <div className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-pending-fg)]" aria-hidden="true" />
@@ -336,12 +337,12 @@ export function ReportLostPage() {
         {/* Live Preview Sidebar */}
         <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
           <div className="surface-card overflow-hidden rounded-3xl">
-            <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-5 py-3">
+            <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-5 py-3">
               <p className="text-sm font-bold text-[var(--text-primary)]">Live Campus Card Preview</p>
-              <p className="text-xs text-[var(--text-muted)]">How finders see your missing item report</p>
+              <p className="type-caption text-[var(--text-muted)]">How finders see your missing item report</p>
             </div>
             <div className="p-5">
-              <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <div className="surface-grouped overflow-hidden rounded-2xl">
                 <div className="relative aspect-[4/3] w-full bg-[var(--bg-subtle)]">
                   {form.photo_urls[0] ? (
                     <img src={form.photo_urls[0]} alt="Preview" className="h-full w-full object-cover" />
@@ -351,16 +352,16 @@ export function ReportLostPage() {
                       <span className="text-sm">{selectedCategory?.name || 'Category'}</span>
                     </div>
                   )}
-                  <div className="absolute left-3 top-3">
+                  <div className="absolute left-3 top-3 inline-flex rounded-full bg-[var(--bg-surface)] shadow-xs">
                     <StatusBadge status="available" mode="lost" />
                   </div>
                 </div>
                 <div className="p-4 space-y-3">
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+                  <span className="type-caption inline-flex items-center gap-1 rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 font-semibold text-[var(--text-secondary)]">
                     <CategoryIcon icon={selectedCategory?.icon} className="h-3.5 w-3.5" />
                     {selectedCategory?.name || 'Category'}
                   </span>
-                  <p className="line-clamp-1 text-lg font-bold text-[var(--text-primary)]">
+                  <p className="type-headline line-clamp-1 text-[var(--text-primary)]">
                     {form.title.trim() || 'Item Name Preview'}
                   </p>
                   <p className="line-clamp-2 text-sm text-[var(--text-secondary)]">
@@ -369,7 +370,7 @@ export function ReportLostPage() {
                   <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-3 text-sm text-[var(--text-secondary)]">
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
-                      <span>Lost {form.lost_date}</span>
+                      <span className="tabular-nums">Lost {form.lost_date}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
@@ -382,13 +383,18 @@ export function ReportLostPage() {
           </div>
 
           <div className="surface-card rounded-3xl p-5 space-y-3">
-            <h2 className="text-sm font-bold text-[var(--text-primary)]">Submission Checklist</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">Submission Checklist</h2>
+              <span className="tabular-nums type-caption rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-semibold text-[var(--text-secondary)]">
+                {readyCount} / {checklist.length}
+              </span>
+            </div>
             <ul className="space-y-2.5">
               {checklist.map((c) => (
                 <li key={c.label} className="flex items-start gap-2.5 text-sm">
                   <CheckCircle2
                     className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      c.done ? 'text-emerald-600' : 'text-[var(--border-strong)]'
+                      c.done ? 'text-[var(--status-returned-fg)]' : 'text-[var(--border-strong)]'
                     }`}
                     aria-hidden="true"
                   />

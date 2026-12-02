@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { useEffect, useId, useRef } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { Button } from './ui/Primitives';
 
 interface ConfirmDialogProps {
@@ -26,14 +26,20 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descId = useId();
 
   useEffect(() => {
     const el = dialogRef.current;
     if (!el) return;
     if (open && !el.open) {
+      previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       el.showModal();
     } else if (!open && el.open) {
       el.close();
+      previousFocusRef.current?.focus();
+      previousFocusRef.current = null;
     }
   }, [open]);
 
@@ -43,6 +49,8 @@ export function ConfirmDialog({
     const handleClose = () => {
       el.returnValue = '';
       if (open) onCancel();
+      previousFocusRef.current?.focus();
+      previousFocusRef.current = null;
     };
     const handleCancel = (e: Event) => {
       e.preventDefault();
@@ -57,31 +65,36 @@ export function ConfirmDialog({
   }, [busy, onCancel, open]);
 
   return (
-    <dialog ref={dialogRef} aria-labelledby="confirm-dialog-title" className="max-w-md">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={descId}
+      onClick={(e) => {
+        if (!busy && e.target === dialogRef.current) {
+          onCancel();
+        }
+      }}
+      className="modal-sheet max-w-md"
+    >
       <div className="p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            {destructive && (
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--status-lost-bg)] text-[var(--status-lost-fg)]">
-                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-              </div>
-            )}
-            <div>
-              <h1 id="confirm-dialog-title" className="text-lg font-bold text-[var(--text-primary)]">
-                {title}
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{description}</p>
+        <div className="mb-3 flex justify-center sm:hidden" aria-hidden="true">
+          <span className="h-1 w-9 rounded-full bg-[var(--border-strong)]" />
+        </div>
+
+        <div className="flex items-start gap-3.5">
+          {destructive && (
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--status-lost-bg)] text-[var(--status-lost-fg)]">
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
+          )}
+          <div className="min-w-0">
+            <h2 id={titleId} className="type-headline text-[var(--text-primary)]">
+              {title}
+            </h2>
+            <p id={descId} className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {description}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={busy}
-            aria-label="Close dialog"
-            className="ui-icon-btn shrink-0 border-0 bg-transparent"
-          >
-            <X className="h-5 w-5" />
-          </button>
         </div>
 
         <div className="mt-6 flex flex-wrap-reverse justify-end gap-3">

@@ -96,7 +96,7 @@ export function FoundItemDetailPage() {
   if (error || !item) {
     return (
       <div className="mx-auto max-w-xl surface-card rounded-2xl p-8 text-center">
-        <h1 className="text-xl font-bold">Item not found</h1>
+        <h1 className="type-title text-[var(--text-primary)]">Item not found</h1>
         <p className="mt-2 text-base text-[var(--text-secondary)]">
           {error || 'This report may have been removed.'}
         </p>
@@ -113,6 +113,46 @@ export function FoundItemDetailPage() {
     (c) => c.claimant_id === user?.id && ['pending', 'needs_info', 'approved'].includes(c.status)
   );
   const myLatestClaim = claims.find((c) => c.claimant_id === user?.id);
+
+  const custodySteps = [
+    {
+      num: '1',
+      title: 'Logged Found',
+      detail: item.found_date,
+      state: 'done' as const,
+    },
+    {
+      num: '2',
+      title: 'Claim Verification',
+      detail:
+        item.status === 'returned'
+          ? 'Ownership confirmed'
+          : item.status === 'claim_pending'
+            ? 'Review in progress'
+            : item.status === 'archived'
+              ? 'Archived without claim'
+              : 'Open for claims',
+      state:
+        item.status === 'returned'
+          ? ('done' as const)
+          : item.status === 'claim_pending'
+            ? ('active' as const)
+            : ('upcoming' as const),
+    },
+    {
+      num: '3',
+      title: item.status === 'archived' ? 'Archived' : 'Returned to Owner',
+      detail:
+        item.status === 'returned'
+          ? item.returned_at
+            ? `Returned ${item.returned_at.slice(0, 10)}`
+            : 'Handover complete'
+          : item.status === 'archived'
+            ? 'Closed by reporter'
+            : 'Pending handover',
+      state: item.status === 'returned' ? ('done' as const) : item.status === 'archived' ? ('active' as const) : ('upcoming' as const),
+    },
+  ];
 
   const handleOpenChat = async (targetUserId?: string) => {
     if (!user) {
@@ -283,6 +323,39 @@ export function FoundItemDetailPage() {
         )}
       </div>
 
+      {/* Chain-of-Custody Stepper */}
+      <nav aria-label="Chain of custody progress" className="surface-card rounded-2xl p-4 sm:p-5">
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {custodySteps.map((step) => {
+            const isDone = step.state === 'done';
+            const isActive = step.state === 'active';
+            return (
+              <li
+                key={step.num}
+                aria-current={isActive ? 'step' : undefined}
+                className="flex items-start gap-3"
+              >
+                <span
+                  className={`tabular-nums flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                    isDone
+                      ? 'bg-[var(--status-returned-bg)] text-[var(--status-returned-fg)]'
+                      : isActive
+                        ? 'bg-[var(--status-pending-bg)] text-[var(--status-pending-fg)]'
+                        : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  {isDone ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : step.num}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[var(--text-primary)]">{step.title}</p>
+                  <p className="type-caption tabular-nums text-[var(--text-secondary)]">{step.detail}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Photo Gallery */}
         <div className="space-y-3 lg:col-span-6">
@@ -301,9 +374,10 @@ export function FoundItemDetailPage() {
                   type="button"
                   onClick={() => setActivePhotoIdx(idx)}
                   aria-label={`View photo ${idx + 1}`}
-                  className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                  aria-current={activePhotoIdx === idx ? 'true' : undefined}
+                  className={`min-h-[44px] h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
                     activePhotoIdx === idx
-                      ? 'border-[var(--brand-teal)]'
+                      ? 'border-[var(--brand-teal)] opacity-100'
                       : 'border-transparent opacity-75 hover:opacity-100'
                   }`}
                 >
@@ -319,28 +393,32 @@ export function FoundItemDetailPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={item.status} mode="found" />
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+              <span className="type-caption inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-subtle)] px-3 py-1 font-semibold text-[var(--text-secondary)]">
                 <CategoryIcon icon={item.category?.icon} className="h-3.5 w-3.5" />
                 {item.category?.name}
               </span>
             </div>
-            <span className="font-mono-code rounded-lg bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold">
+            <span className="font-mono-code tabular-nums type-caption rounded-lg bg-[var(--bg-subtle)] px-3 py-1 font-semibold">
               {item.reference_code}
             </span>
           </div>
 
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{item.title}</h1>
+            <h1 className="type-title text-[var(--text-primary)]">{item.title}</h1>
             <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-[var(--text-secondary)]">
               {item.description}
             </p>
           </div>
 
+          {/* Private Verification Vault */}
           {(item.category?.is_sensitive || item.has_private_verification) && (
-            <div className="rounded-2xl border border-amber-300 bg-[var(--status-pending-bg)]/55 p-4 text-sm dark:border-amber-800">
+            <section
+              aria-label="Private Verification Vault"
+              className="rounded-2xl border border-[var(--status-pending-fg)]/30 bg-[var(--status-pending-bg)] p-4 text-sm"
+            >
               <div className="flex items-center gap-2 font-bold text-[var(--status-pending-fg)]">
                 <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Private Ownership Verification Protected</span>
+                <span>Private Verification Vault</span>
               </div>
               {item.private_verification_details ? (
                 <p className="mt-1.5 text-[var(--text-primary)]">
@@ -352,22 +430,22 @@ export function FoundItemDetailPage() {
                   This Item.
                 </p>
               )}
-            </div>
+            </section>
           )}
 
           {/* Metadata & Collection Box */}
-          <div className="space-y-3 rounded-2xl bg-[var(--bg-subtle)]/70 p-4 text-sm">
+          <div className="surface-subtle space-y-3 rounded-2xl p-4 text-sm">
             <div className="flex items-start gap-3">
               <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               <div>
-                <span className="text-xs font-semibold text-[var(--text-muted)]">Date Found</span>
-                <p className="font-semibold text-[var(--text-primary)]">{item.found_date}</p>
+                <span className="type-caption font-semibold text-[var(--text-muted)]">Date Found</span>
+                <p className="tabular-nums font-semibold text-[var(--text-primary)]">{item.found_date}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               <div>
-                <span className="text-xs font-semibold text-[var(--text-muted)]">Found Location</span>
+                <span className="type-caption font-semibold text-[var(--text-muted)]">Found Location</span>
                 <p className="font-semibold text-[var(--text-primary)]">
                   {item.found_location?.name}
                   {item.found_location_detail ? ` — ${item.found_location_detail}` : ''}
@@ -377,7 +455,7 @@ export function FoundItemDetailPage() {
             <div className="flex items-start gap-3">
               <PackageCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-teal)]" aria-hidden="true" />
               <div>
-                <span className="text-xs font-semibold text-[var(--text-muted)]">Current Collection Location</span>
+                <span className="type-caption font-semibold text-[var(--text-muted)]">Current Collection Location</span>
                 <p className="font-bold text-[var(--text-primary)]">{item.current_keeping_location}</p>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">{item.collection_instructions}</p>
               </div>
@@ -386,7 +464,7 @@ export function FoundItemDetailPage() {
               <div className="flex items-start gap-3">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                 <div>
-                  <span className="text-xs font-semibold text-[var(--text-muted)]">Collection Timing</span>
+                  <span className="type-caption font-semibold text-[var(--text-muted)]">Collection Timing</span>
                   <p className="font-medium text-[var(--text-primary)]">{item.collection_availability}</p>
                 </div>
               </div>
@@ -394,7 +472,7 @@ export function FoundItemDetailPage() {
           </div>
 
           {item.status === 'returned' && (
-            <div className="rounded-2xl border border-emerald-300 bg-[var(--status-returned-bg)] p-4 text-sm text-[var(--status-returned-fg)] dark:border-emerald-800">
+            <div className="rounded-2xl border border-[var(--status-returned-fg)]/30 bg-[var(--status-returned-bg)] p-4 text-sm text-[var(--status-returned-fg)]">
               <div className="flex items-center gap-2 font-bold">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 Successfully Returned
@@ -405,7 +483,7 @@ export function FoundItemDetailPage() {
 
           {/* Finder Info */}
           <div className="flex items-center gap-3 border-t border-[var(--border-subtle)] pt-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#163366] text-sm font-bold text-white">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--btn-navy-bg)] text-sm font-bold text-white">
               {item.reporter.avatar_url ? (
                 <img
                   src={item.reporter.avatar_url}
@@ -418,7 +496,7 @@ export function FoundItemDetailPage() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base font-bold">{item.reporter.full_name}</span>
+                <span className="text-base font-bold text-[var(--text-primary)]">{item.reporter.full_name}</span>
                 <VerifiedBadge isVerified={item.reporter.is_verified} role={item.reporter.role} />
               </div>
               <p className="text-sm text-[var(--text-muted)]">
@@ -488,18 +566,18 @@ export function FoundItemDetailPage() {
       {!canManage && myLatestClaim && (
         <section className="surface-card rounded-3xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold">Your Ownership Claim</h2>
+            <h2 className="type-headline text-[var(--text-primary)]">Your Ownership Claim</h2>
             <ClaimStatusBadge status={myLatestClaim.status} />
           </div>
           <p className="text-base text-[var(--text-secondary)]">
             <strong>Proof submitted:</strong> {myLatestClaim.proof_details}
           </p>
           {myLatestClaim.verification_question && (
-            <div className="rounded-2xl border border-sky-300 bg-sky-50 p-4 text-sm dark:border-sky-800 dark:bg-sky-950/40">
-              <p className="font-bold text-slate-900 dark:text-sky-100">Verification question from finder:</p>
-              <p className="mt-1 text-slate-800 dark:text-sky-200">{myLatestClaim.verification_question}</p>
+            <div className="rounded-2xl border border-[var(--status-info-fg)]/25 bg-[var(--status-info-bg)] p-4 text-sm text-[var(--status-info-fg)]">
+              <p className="font-bold">Verification question from finder:</p>
+              <p className="mt-1">{myLatestClaim.verification_question}</p>
               {myLatestClaim.verification_answer ? (
-                <p className="mt-2 font-medium text-slate-700 dark:text-sky-300">
+                <p className="mt-2 font-semibold">
                   Your answer: {myLatestClaim.verification_answer}
                 </p>
               ) : (
@@ -538,14 +616,14 @@ export function FoundItemDetailPage() {
       {canManage && (
         <section className="surface-card rounded-3xl p-6 space-y-4">
           <div>
-            <h2 className="text-xl font-bold">Ownership Claims ({claims.length})</h2>
+            <h2 className="type-headline tabular-nums text-[var(--text-primary)]">Ownership Claims ({claims.length})</h2>
             <p className="text-sm text-[var(--text-secondary)]">
               Review private verification details submitted by claimants before handing over the item.
             </p>
           </div>
 
           {claims.length === 0 ? (
-            <p className="rounded-2xl bg-[var(--bg-subtle)]/60 p-6 text-center text-sm text-[var(--text-muted)]">
+            <p className="surface-subtle rounded-2xl p-6 text-center text-sm text-[var(--text-muted)]">
               No ownership claims submitted yet.
             </p>
           ) : (
@@ -553,27 +631,27 @@ export function FoundItemDetailPage() {
               {claims.map((claim) => (
                 <div
                   key={claim.id}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 p-5 space-y-3"
+                  className="surface-subtle rounded-2xl p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-bold">{claim.claimant.full_name}</span>
+                      <span className="text-base font-bold text-[var(--text-primary)]">{claim.claimant.full_name}</span>
                       <VerifiedBadge isVerified={claim.claimant.is_verified} role={claim.claimant.role} />
                       <span className="text-sm text-[var(--text-muted)]">{claim.claimant.department}</span>
                     </div>
                     <ClaimStatusBadge status={claim.status} />
                   </div>
 
-                  <div className="rounded-xl bg-[var(--bg-surface)] p-4 text-sm">
-                    <p className="text-xs font-semibold text-[var(--text-muted)]">Private Proof Details</p>
-                    <p className="mt-1 text-base">{claim.proof_details}</p>
+                  <div className="surface-grouped rounded-xl p-4 text-sm">
+                    <p className="type-caption font-semibold text-[var(--text-muted)]">Private Proof Details</p>
+                    <p className="mt-1 text-base text-[var(--text-primary)]">{claim.proof_details}</p>
                     {claim.claimant_note && (
                       <p className="mt-2 text-sm text-[var(--text-secondary)]">Note: {claim.claimant_note}</p>
                     )}
                   </div>
 
                   {claim.verification_question && (
-                    <div className="rounded-xl bg-sky-50 p-4 text-sm dark:bg-sky-950/35">
+                    <div className="rounded-xl bg-[var(--status-info-bg)] p-4 text-sm text-[var(--status-info-fg)]">
                       <p className="font-semibold">Question asked: {claim.verification_question}</p>
                       <p className="mt-1">
                         Answer: {claim.verification_answer || 'Waiting for claimant response...'}
@@ -731,7 +809,7 @@ export function FoundItemDetailPage() {
           }}
           className="space-y-4"
         >
-          <p className="text-base font-medium">{answerClaim?.verification_question}</p>
+          <p className="text-base font-medium text-[var(--text-primary)]">{answerClaim?.verification_question}</p>
           <div>
             <FieldLabel htmlFor="verify-a" required>
               Your Answer
